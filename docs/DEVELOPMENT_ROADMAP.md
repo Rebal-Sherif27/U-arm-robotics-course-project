@@ -1,74 +1,74 @@
-# Development Roadmap and Verification Plan
+# Final Project Status and Verification Record
 
-## Status convention
-- Documented: described in a supplied report or source excerpt.
-- Implemented in prototype: code or hardware implementation is evidenced, but full validation is not implied.
-- Numerically checked: checked in software or simulation.
-- Hardware validation pending: requires a recorded physical test.
-- Open: unresolved or not evidenced by the available sources.
+## Project closure
 
-## Evidence-based status snapshot
+T2 was completed and submitted. This document records the final evidence status that can be supported by the available project reports, software excerpts, development history, and project discussion.
 
-| Workstream | Current evidence | Next proof required |
+Project completion is not treated as proof that every intended capability passed physical validation. Where the available evidence describes an implementation, simulation, historical test, or unresolved limitation, that distinction is retained.
+
+## Evidence terminology
+
+- **Documented:** Described in a supplied report, source excerpt, or development record.
+- **Implemented in prototype:** A software or hardware implementation is evidenced; full validation is not implied.
+- **Bench-tested:** A subsystem was exercised in a controlled test.
+- **Numerically / simulation-verified:** Checked in software or a simulation environment.
+- **Hardware-validated:** Supported by a recorded physical test under stated conditions.
+- **Open / not established:** The available evidence does not establish the claim.
+
+## Final status snapshot
+
+| Workstream | Evidence in the project record | Final documentation status |
 |---|---|---|
-| Mechanical arm and rail | Phase 2 report and assembly photos | Photograph current assembly and record revisions |
-| Servo control | Historical report describes individual PWM tests | Verify current wiring, limits, and safe range |
-| Rail encoder | Historical manual encoder acquisition test | Recalibrate using measured physical travel |
-| Powered rail motion | Historical report says forward worked and reverse was unreliable | Re-test both directions at low speed |
-| Homing and travel limits | Listed as pending in historical report | Verify current firmware and physical reference method |
-| Position retention | Historical report lists NVS storage as future work | Power-cycle and manual-movement tests before claiming persistence |
-| Four-bar FK/IK | Supplied Python implementation | Reconcile conventions and compare with measured poses |
-| ESP32 FK/IK | C++ appendix in historical report | Compile and test on hardware |
-| CAD digital twin | Supplied offline CAD planner excerpt | Calibrate against multiple physical reference poses |
-| Collision checking | Not evidenced in supplied planner excerpt | Implement and validate before making safety claims |
-| Integrated pick-and-place | Intended application in report | Record an end-to-end physical demonstration |
+| Mechanical arm and rail | Assembly and mechanical development are documented in the project history and Phase 2 material. | Built and submitted; final revision photographs and a complete as-built drawing should accompany any detailed configuration claims. |
+| Servo control | Historical report describes individual PWM tests and the development record documents servo command and limit work. | Prototype control documented; do not imply independent joint-position feedback. |
+| Rail motor and encoder | Historical manual encoder acquisition and powered rail-motion observations are documented. | Rail feedback and motion were implemented; final scan/return extension remained inconsistent. |
+| Homing and travel reference | A reference/homed state is discussed in the software and development records; historical reports contain earlier pending items. | Describe only the behaviour present in the submitted firmware. Do not treat preliminary historical calibration values as final measurements. |
+| Four-bar FK/IK | Supplied Python implementation and development history describe four-bar-aware forward and inverse kinematics. | Analytical implementation documented; physical positioning accuracy requires separate measured-pose evidence. |
+| ESP32-side kinematics | A C++ appendix is identified in the historical report. | Compilation and final hardware validation are not established by the available repository contents. |
+| CAD digital twin | An offline CAD planner excerpt and calibration history are documented. | Offline modelling and planning are documented; do not imply that the planner itself sends actuator commands. |
+| Trajectory execution | Trajectory and sweep development, intermediate constraint rejections, and execution issues are recorded. | Partial execution behaviour documented; do not claim all planned paths completed successfully. |
+| Collision checking | The supplied offline planner excerpt does not establish collision checking. | Not established; do not describe the system as collision-safe. |
+| Integrated pick-and-place | Pick-and-place is the intended application, but the available records identify incomplete rail extension during scan/return. | Do not claim fully validated autonomous pick-and-place unless separate end-to-end physical evidence is added. |
 
-## Work packages
+## Final known limitation
 
-### WP1 — Freeze the canonical baseline
-Record exact ESP32 board, firmware revision, pin map, servo models, motor driver, power rails, encoder wiring, and current dashboard limits. Preserve known-working firmware and make future changes on a separate branch with explicit approval.
+The final project assessment recorded that the inverse-kinematics workflow was generally functional, while the rail did not consistently complete the intended extension during the scan/return sequence.
 
-**Exit evidence:** dated wiring diagram, firmware commit, pin map, and live status snapshot.
+This distinction matters:
+- A valid IK candidate establishes a mathematical solution under the model's assumptions.
+- A commanded rail coordinate is a target, not proof that the carriage reached it.
+- Physical execution must be assessed using the measured encoder position and the controller's completion or stop state.
 
-### WP2 — Verify rail motion and position reference
-Test forward and reverse at low speed. Confirm motor direction and encoder sign. Measure usable travel physically, recalculate counts/mm, and verify stop behaviour, Wi-Fi-loss behaviour, reboot behaviour, and position after manual carriage movement.
+The available record does not establish a definitive instrumented root cause for the inconsistent rail completion. The limitation is therefore reported as an observed behaviour, not assigned an unproven diagnosis.
 
-**Exit evidence:** endpoint counts, measured distance, scale calculation, repeated trials, and limitations.
+## Validation claims and evidence discipline
 
-### WP3 — Reconcile kinematics and joint conventions
-Measure link lengths and pivot offsets. Confirm the physical four-bar branch. Map firmware commands to analytical angles. Compare FK against measured landmark positions, then test IK using safe, supervised poses.
+Before publishing a quantitative performance claim, retain the corresponding test record. At minimum, a useful record should identify:
 
-**Exit evidence:** geometry table, convention diagram, calibration data, FK residuals, and documented IK tests.
+- Test ID and date.
+- Hardware revision and firmware/software version.
+- Initial state and reference datum.
+- Target command and expected result.
+- Measured response, including encoder position where applicable.
+- Pass criteria and actual outcome.
+- Evidence file, such as a log, photograph, plot, or continuous demonstration video.
+- Limitations and any relevant environmental or setup conditions.
 
-### WP4 — Calibrate the digital twin
-Define rail, base, shoulder, elbow, wrist, and tool frames. Calibrate CAD-to-world rotation and translation using physical reference poses. Keep visual CAD offsets separate from actuator mappings and record residual errors.
+Servo command values must not be described as measured joint angles unless independent feedback is available. Encoder feedback applies to the rail axis only. A Wi-Fi STOP must not be described as a hardwired emergency stop.
 
-**Exit evidence:** calibration procedure, matched pose images, and quantitative residual table.
+## Further work — outside the submitted project
 
-### WP5 — Validate planning
-Test representative and boundary configurations, linkage closure, branch continuity, joint/rail constraints, endpoint error, sample jumps, velocity, and acceleration. Add collision checking before describing plans as collision-safe. Keep offline preview and physical execution distinct.
+The following are useful directions for a future revision or a new build; they are not represented as unfinished obligations for the submitted project:
 
-**Exit evidence:** reproducible tests, logs/plots, and hardware test protocol.
+1. Archive the exact submitted firmware, desktop application, CAD assembly, and calibration files as a versioned final baseline.
+2. Publish the final as-built wiring diagram, power architecture, pin map, and mechanical bill of materials.
+3. Reconcile historical rail measurements and joint limits against the final hardware configuration.
+4. Add repeatable rail tests in both directions, including full out-and-back cycles with target-versus-measured encoder records.
+5. Compare FK predictions with multiple measured physical reference poses.
+6. Validate complete trajectories against joint limits, coupled clearance constraints, linkage closure, branch continuity, rail limits, and actuator constraints before execution.
+7. Add and validate collision checking before making collision-safety claims.
+8. Preserve an end-to-end demonstration and trial record if autonomous pick-and-place performance is demonstrated in a future revision.
 
-### WP6 — Demonstrate pick-and-place
-Define a test object, pickup point, place point, and rail reference. Begin with slow, supervised movements. Verify grasp, release, and clearance. Repeat the task and record success rate, cycle time, and position deviation. Do not publish accuracy or repeatability claims without measured trials.
+## Project boundary
 
-**Exit evidence:** continuous demonstration video, setup description, trial table, and known failure cases.
-
-## Test record template
-For every test, record test ID; date/operator; hardware revision; firmware/software commit; initial state; procedure; expected result; observed measurements; pass criteria; result (pass/fail/inconclusive); evidence files; and limitations.
-
-## Portfolio evidence to collect
-- Overall robot photographs from front, side, and top.
-- Video of rail travel and independent arm articulation.
-- Close-up of the four-bar linkage and gripper.
-- Wiring and power architecture diagram.
-- CAD assembly and coordinate-frame diagram.
-- FK/IK workflow and workspace plot.
-- Digital-twin calibration comparisons.
-- Rail calibration and repeatability logs.
-- End-to-end pick-and-place video when completed.
-- Design iterations, failed approaches, and engineering decisions.
-
-## Immediate next step
-Consolidate the latest canonical firmware, CAD package, desktop dashboard, kinematics source, and physical calibration evidence into this repository. Update this roadmap from that current baseline rather than relying solely on the historical Phase 2 report.
+The robot was submitted, and no further physical modifications are planned for this project version. Documentation, source archiving, and portfolio presentation can continue without changing the submitted hardware baseline.
