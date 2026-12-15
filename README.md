@@ -12,6 +12,18 @@ The project brought together mechanical design and fabrication, a four-bar elbow
 
 *Conceptual kinematic illustration, not to scale and not an as-built CAD drawing. It explains the rail axis, arm joints, four-bar elbow coupling, and gripper boundary.*
 
+## Physical prototype
+
+These photographs document the assembled T2 prototype and its visible mechanical hardware. They establish the physical build, not positioning accuracy, repeatability, or successful autonomous pick-and-place performance.
+
+| Full rail assembly | Arm and four-bar linkage detail |
+|---|---|
+| ![Full rail assembly](media/physical-prototype/01_full_rail_assembly.jpg) | ![Arm and four-bar linkage](media/physical-prototype/02_arm_and_four_bar_detail.jpg) |
+
+**Rail-axis perspective**
+
+![Rail-axis perspective](media/physical-prototype/03_rail_axis_perspective.jpg)
+
 ## System at a glance
 
 - **Manipulator:** Three rotational positioning axes — base, shoulder, and elbow — with an independently actuated gripper.
