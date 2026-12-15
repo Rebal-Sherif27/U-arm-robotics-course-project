@@ -41,6 +41,8 @@ These labels are not interchangeable. In particular, commanded servo setpoints a
 | [Development roadmap and verification record](docs/DEVELOPMENT_ROADMAP.md) | Final evidence status and the tests that would be needed to substantiate further claims |
 | [Lessons learned](docs/LESSONS_LEARNED.md) | Engineering retrospective covering integration, safety, calibration, communication, and testing |
 | [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) | Academic guidance and project support |
+| [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Software/hardware boundaries and documented interfaces |
+| [Validation matrix](docs/VALIDATION_MATRIX.md) | Capability-by-capability distinction between software results and physical evidence |
 
 ## Repository scope and reproducibility
 
@@ -49,6 +51,10 @@ The current repository is a **documentation archive**, not yet a complete, repro
 Consequently, this repository documents the engineering work and its known limitations, but it does not currently provide enough files to rebuild, flash, or independently reproduce the complete system. Do not treat the historical excerpts and preliminary values in the technical baseline as a substitute for the exact submitted source and as-built configuration.
 
 If those deliverables are later published, add only the canonical submitted versions and identify their version, dependencies, hardware revision, and run/flash instructions. Add photographs, a demonstration video, and measured test results only when the media and records are available and accurately labelled.
+
+## Repository citation
+
+A machine-readable citation record is provided in [`CITATION.cff`](CITATION.cff).
 
 ## Engineering principles
 
