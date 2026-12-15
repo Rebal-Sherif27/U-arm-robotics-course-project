@@ -6,6 +6,12 @@ The project brought together mechanical design and fabrication, a four-bar elbow
 
 > **Project status: Completed and submitted.** This repository preserves the engineering baseline, development history, documented capabilities, observed limitations, and lessons learned. Simulation results and software implementations are distinguished from physical hardware validation.
 
+## Kinematic concept
+
+![Conceptual T2 rail-mounted robotic arm schematic](media/robot_kinematic_schematic.svg)
+
+*Conceptual kinematic illustration, not to scale and not an as-built CAD drawing. It explains the rail axis, arm joints, four-bar elbow coupling, and gripper boundary.*
+
 ## System at a glance
 
 - **Manipulator:** Three rotational positioning axes — base, shoulder, and elbow — with an independently actuated gripper.
