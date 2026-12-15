@@ -73,3 +73,36 @@ Maintain explicit records for rail home and direction, rail axis relative to the
 - Robotics Graduation Project – Phase 2 Progress Report, 30 October 2026.
 - Supplied excerpts of kinematics.py, the Tkinter dashboard, and the offline CAD planner.
 - Current firmware, CAD calibration package, and physical test records remain to be committed as canonical sources.
+
+
+## 9. Later source variants — do not merge into the historical report
+
+The Phase 3 report remains the record of the configuration it describes. Later uploaded firmware files show subsequent changes. These are source-level observations, not confirmation of the currently flashed build.
+
+| Source file | Base range | Shoulder range | Elbow range | Startup / rest | Encoder calibration constants |
+|---|---:|---:|---:|---|---:|
+| `T2_Final_Rail_Aware_FK_IK.ino` | 35–180° | 0–180° | 0–125° | 35/50/60° | 7,537 counts / 850 mm = 8.8671 counts/mm |
+| `T2_Robotic_Arm_ShoulderMin95.ino` | 35–180° | 95–180° | 0–88° | 110/180/30° | 7,131 counts / 850 mm = 8.3894 counts/mm |
+
+The 95°-minimum source also includes the coupled condition that shoulder angles at or above 171° require elbow angles no greater than 30°. Its comments state that the 850 mm travel assumption and counts/mm conversion still require checking against a measured physical full stroke.
+
+The Phase 3 report instead records base 35–180°, shoulder 0–100°, elbow 0–125°, and manual rail-coordinate entry because the encoder scale was not sufficiently confirmed for absolute positioning at that stage. Do not substitute later code constants into the Phase 3 report retrospectively.
+
+### Later source pin map
+
+The 95°-minimum sketch assigns L298N direction pins 27/14, encoder A/B 33/25, home switch 22, and PCA9685 I²C SDA/SCL 2/32. It uses PCA channels 0, 2 and 8 for base, elbow and shoulder. This conflicts with the Phase 3 report pin map (servo GPIO5/2/4, encoder GPIO32/33, home GPIO19). Use only after checking the actual hardware harness and deployed sketch.
+
+### Later rail-target command
+
+Both inspected later source variants contain a `/goto` handler that:
+- Requires a valid homed state.
+- Checks the requested world coordinate against a configured rail range.
+- Converts millimetres to a signed encoder target.
+- Starts travel toward the target when the count error exceeds a configured tolerance.
+- Uses encoder-count change and a stall timer to stop a stalled move.
+
+This is evidence of a source-level control implementation. The conflicting 7,131- and 7,537-count scales, the physical stroke assumption, and the reported incomplete scan/return extension prevent treating it as validated millimetre-accurate positioning.
+
+### Deployed configuration
+
+The current repository does not identify the exact `.ino` file or compiled binary uploaded to the physical ESP32. A filename, source modification date, or existence of an endpoint does not establish which code is running. Until an upload record or explicit hardware confirmation is available, label the deployed firmware and pin map as unconfirmed.

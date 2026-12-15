@@ -1,6 +1,6 @@
 # Development Timeline and Debugging History
 
-This is a reconstructed engineering timeline based on the available project conversation, uploaded report references, and version history discussed during development. It is not a timestamp-complete lab notebook. Dates are included only where supported; otherwise stages are used.
+This is a reconstructed engineering timeline based on the available project reports, uploaded source snapshots, and development records. It is not a timestamp-complete lab notebook. Dates are included only where supported; otherwise stages are used.
 
 ## Stage 1 — Mechanical concept and component planning
 
@@ -70,7 +70,7 @@ A prior interface allowed some invalid combinations to be requested, after which
 
 The project added trajectory and workspace-sweep functionality. During testing, trajectories stopped when an intermediate command violated the ESP32 shoulder/elbow clearance rule. Sweep execution also experienced pauses/stops, and the elbow was reported as compromised after versions V21/V22 used problematic elbow behaviour.
 
-The exact mechanical root cause was not established by instrumented measurements in the available records. This history therefore records the reported symptom, not a definitive diagnosis.
+The exact mechanical root cause was not established by instrumented measurements in the available records. This entry records the reported symptom; the available records do not establish a definitive mechanical root cause.
 
 **Engineering lesson:** Validate every sample in the complete motion path before starting. Use conservative, physically demonstrated poses for sweeps. Do not use a theoretical endpoint or software limit as an assumed safe operating pose. Keep the stop control accessible and supervise physical movement.
 
@@ -88,8 +88,12 @@ The project was submitted. The decision was made not to make further physical ch
 
 The final known limitation to disclose is inconsistent full rail extension during the scan/return sequence. Do not describe a fully validated autonomous scan cycle unless separate evidence proves that claim.
 
+## Later software revisions
+
+Later uploaded firmware and simulator files introduced different joint ranges, rest poses, encoder spans, and a rail target-count command. The variants are compared in [Software Compatibility](SOFTWARE_COMPATIBILITY.md). They should not be treated as a single deployed baseline until the exact sketch flashed on the controller is identified. The browser preview also retains hard-coded ranges in the reviewed snapshot, so the displayed approval state may not match a more restrictive firmware configuration.
+
 ## How to use this timeline
 
 When source files, test videos, or logs are added, attach them to the relevant stage and update the entry with date/revision, exact configuration, observed symptom, hypothesis, change made, test procedure and measured result, and whether the change was accepted, reverted, or left unresolved.
 
-This document should evolve from a reconstructed timeline into a traceable engineering log as primary evidence is added.
+As primary evidence becomes available, attach it to the relevant stage and turn this summary into a traceable engineering log.

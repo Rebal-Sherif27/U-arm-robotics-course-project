@@ -1,7 +1,7 @@
 # Project Overview
 
 ## Purpose
-T2 is a mechatronics graduation project that integrates an articulated robotic arm with a motorised linear rail. The rail adds a prismatic degree of freedom, extending the working area of a compact arm. The intended application is automated pick-and-place between defined locations.
+T2 is a Robotics Engineering course project at Cairo University that integrates an articulated robotic arm with a motorised linear rail. The rail adds a prismatic degree of freedom, extending the working area of a compact arm. The intended application is automated pick-and-place between defined locations.
 
 ## Main subsystems
 - Mechanical: 3D-printed arm, base, carriage, rail, belt drive, and tensioning mechanism.
@@ -27,8 +27,12 @@ Four positioning variables are used to specify a three-dimensional point. This i
 
 This is the target workflow, not a claim that the complete sequence has already been physically validated.
 
+## Software and analysis deliverables
+
+The Phase 3 report records a four-bar-aware closed-form FK/IK model, a 3×4 translational Jacobian, singularity analysis, a 28,000-sample software workspace survey, a simplified static gravity-torque estimate, and quintic MoveJ/MoveL trajectory analysis. These are analytical or simulation results, not physical tracking tests. The reference-pose Jacobian finite-difference comparison was 3.4 × 10⁻⁷; the FK→IK round-trip maximum joint error was 8.5 × 10⁻¹⁴ in the report's software test.
+
 ## Evidence standard
 Use explicit labels: implemented, bench-tested, simulation-verified, hardware-validated, or planned. A CAD preview or numerical kinematics test is not evidence of physical positioning accuracy.
 
 ## Historical source
-The Phase 2 progress report dated 30 October 2026 describes the project at that stage. Its values are historical and must be reconciled with the current firmware, CAD calibration, and physical measurements before being treated as the live baseline.
+The Phase 2 progress report dated 30 October 2026 describes an earlier stage of the course project; the Phase 3 report dated 1 December 2026 documents the subsequent analytical and software work. Its values are historical and must be reconciled with the current firmware, CAD calibration, and physical measurements before being treated as the live baseline.

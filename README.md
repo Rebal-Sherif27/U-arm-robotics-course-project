@@ -1,8 +1,8 @@
 # T2 — Rail-Mounted Robotic Arm
 
-A mechatronics engineering graduation project combining a three-joint articulated robotic arm with a motorised linear rail. The rail adds a prismatic positioning axis, extending the working envelope of the manipulator beyond a fixed-base configuration.
+A Robotics Engineering course project at Cairo University combining a three-joint articulated robotic arm with a motorised linear rail. The rail adds a prismatic positioning axis, extending the working envelope of the manipulator beyond a fixed-base configuration.
 
-The project brought together mechanical design and fabrication, a four-bar elbow mechanism, ESP32-based embedded control, encoder-based rail feedback, analytical forward and inverse kinematics, trajectory planning, and a CAD-based digital twin.
+The project combined mechanical design and fabrication, a four-bar elbow mechanism, ESP32-based control, rail encoder and home-switch integration, analytical forward/inverse kinematics, Jacobian and singularity analysis, offline trajectory planning, and a CAD-based digital twin.
 
 > **Project status: Completed and submitted.** This repository preserves the engineering baseline, development history, documented capabilities, observed limitations, and lessons learned. Simulation results and software implementations are distinguished from physical hardware validation.
 
@@ -36,9 +36,9 @@ These photographs document the assembled T2 prototype and its visible mechanical
 
 ## Final project outcome
 
-The project was completed and submitted. The development process integrated mechanical, electrical, embedded-control, kinematic-modelling, and desktop-software work.
+The course project was completed and submitted. The work integrated mechanical design, electrical bring-up, embedded control, kinematic modelling, and Python-based control/simulation software.
 
-The final documented limitation is inconsistent full rail extension during the scan/return sequence. The inverse-kinematics workflow was assessed as generally functional, but a valid IK solution did not always translate into the rail reaching its requested physical position. This limitation is retained in the project history rather than presented as resolved.
+The final documented limitation is inconsistent full rail extension during the scan/return sequence. The inverse-kinematics workflow was assessed as generally functional, but a valid IK solution did not always translate into the rail completing the requested physical travel. This limitation is retained in the project history rather than presented as resolved.
 
 The repository uses evidence-based language:
 - **Implemented** describes a feature present in the software or hardware design.
@@ -61,10 +61,11 @@ These labels are not interchangeable. In particular, commanded servo setpoints a
 | [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) | Academic guidance and project support |
 | [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Software/hardware boundaries and documented interfaces |
 | [Validation matrix](docs/VALIDATION_MATRIX.md) | Capability-by-capability distinction between software results and physical evidence |
+| [Software compatibility](docs/SOFTWARE_COMPATIBILITY.md) | Firmware variants, simulator assumptions, and known configuration mismatches |
 
 ## Repository scope and reproducibility
 
-The current repository is a **documentation archive**, not yet a complete, reproducible source release. It contains the project overview, historical technical baseline, development record, verification summary, and lessons learned. The submitted firmware, desktop application, CAD assembly, wiring files, calibration datasets, and raw test logs are not currently included in the repository.
+The current repository is a **documentation and physical-evidence archive**, not yet a complete, reproducible source release. It contains the project overview, historical technical baseline, development record, verification summary, and lessons learned. The submitted firmware, local Python bridge, browser simulation assets, CAD assembly, wiring files, calibration datasets, and raw test logs are not currently included in the repository.
 
 Consequently, this repository documents the engineering work and its known limitations, but it does not currently provide enough files to rebuild, flash, or independently reproduce the complete system. Do not treat the historical excerpts and preliminary values in the technical baseline as a substitute for the exact submitted source and as-built configuration.
 
@@ -87,7 +88,7 @@ A machine-readable citation record is provided in [`CITATION.cff`](CITATION.cff)
 
 The technical baseline includes historical values from the Phase 2 progress report dated 30 October 2026 and supplied software excerpts. Those values are explicitly identified as historical where they have not been reconciled against the final physical build.
 
-The development history and lessons-learned document record the issues encountered during the project, including mechanical fit and fastener problems, power-distribution considerations, four-bar kinematics, coordinate calibration, coupled joint constraints, trajectory execution, and rail-position completion.
+The development history and lessons-learned document record mechanical fit, power distribution, four-bar kinematics, coordinate calibration, coupled joint constraints, trajectory analysis, and rail-position completion. The technical baseline preserves earlier report values; the software compatibility note compares later source variants.
 
 ## Project owner
 
