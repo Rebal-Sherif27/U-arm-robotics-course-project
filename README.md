@@ -1,47 +1,63 @@
-# T2 — Robotic Arm on a Linear Rail
+# T2 — Rail-Mounted Robotic Arm
 
-A mechatronics graduation project integrating a 3-DOF articulated robotic arm with a motorised linear rail, ESP32-based control, four-bar-aware forward/inverse kinematics, and a CAD-based digital twin.
+A mechatronics engineering graduation project combining a three-joint articulated robotic arm with a motorised linear rail. The rail adds a prismatic positioning axis, extending the working envelope of the manipulator beyond a fixed-base configuration.
 
-The system is being developed as an affordable pick-and-place platform. The rail adds a translational degree of freedom to extend the arm's working envelope beyond a fixed-base configuration.
+The project brought together mechanical design and fabrication, a four-bar elbow mechanism, ESP32-based embedded control, encoder-based rail feedback, analytical forward and inverse kinematics, trajectory planning, and a CAD-based digital twin.
 
-> Project status: Active development. Features are documented according to their evidence level; planned or simulated functions are not presented as physically validated.
+> **Project status: Completed and submitted.** This repository preserves the engineering baseline, development history, documented capabilities, observed limitations, and lessons learned. Simulation results and software implementations are distinguished from physical hardware validation.
 
 ## System at a glance
 
-- Manipulator: 3 rotational axes — base, shoulder, and elbow.
-- Elbow mechanism: Four-bar linkage; the elbow servo angle is not the same as the forearm's geometric angle.
-- Linear axis: Motorised carriage driven along a rail, with incremental encoder feedback.
-- Controller: ESP32 development board.
-- Interface: ESP32 Wi-Fi control dashboard and laptop-side tools.
-- Modelling: Analytical FK/IK, CAD mechanism model, and offline Cartesian trajectory planning.
-- Intended demonstration: Pick an object from a defined location, transport it, and place it at a target.
+- **Manipulator:** Three rotational positioning axes — base, shoulder, and elbow — with an independently actuated gripper.
+- **Elbow mechanism:** Four-bar linkage; the elbow servo command angle is not identical to the forearm's geometric angle.
+- **Linear axis:** Motorised carriage driven along a rail, with incremental encoder feedback.
+- **Embedded control:** ESP32-based actuator control, rail motor control, encoder acquisition, and Wi-Fi communication.
+- **Kinematics:** Analytical forward and inverse kinematics incorporating the four-bar linkage geometry.
+- **Digital twin and planning:** CAD mechanism model and offline Cartesian trajectory-planning tools.
+- **Intended application:** Pick-and-place positioning between defined locations.
+
+## Final project outcome
+
+The project was completed and submitted. The development process integrated mechanical, electrical, embedded-control, kinematic-modelling, and desktop-software work.
+
+The final documented limitation is inconsistent full rail extension during the scan/return sequence. The inverse-kinematics workflow was assessed as generally functional, but a valid IK solution did not always translate into the rail reaching its requested physical position. This limitation is retained in the project history rather than presented as resolved.
+
+The repository uses evidence-based language:
+- **Implemented** describes a feature present in the software or hardware design.
+- **Bench-tested** describes a subsystem exercised in a controlled test.
+- **Simulation-verified** describes a result checked in a model or software environment.
+- **Hardware-validated** is reserved for a result supported by a physical test.
+- **Planned / not completed** identifies work that was not part of the validated final implementation.
+
+These labels are not interchangeable. In particular, commanded servo setpoints are not measured joint feedback, and mathematical reachability does not establish collision-free or mechanically safe motion.
 
 ## Repository guide
 
-| Area | Purpose |
+| Document | Purpose |
 |---|---|
-| docs/PROJECT_OVERVIEW.md | Project motivation, objectives, and system breakdown |
-| docs/TECHNICAL_BASELINE.md | Hardware, coordinate conventions, kinematics, and known discrepancies |
-| docs/DEVELOPMENT_ROADMAP.md | Evidence-based progress status and validation plan |
-
-Source code, CAD assets, test data, wiring diagrams, and demonstration media will be added in their respective folders as canonical versions are consolidated.
+| [Project overview](docs/PROJECT_OVERVIEW.md) | Motivation, objectives, system breakdown, degrees of freedom, and intended workflow |
+| [Technical baseline](docs/TECHNICAL_BASELINE.md) | Historical hardware configuration, geometry, coordinate conventions, software excerpts, and known discrepancies |
+| [Development history](docs/DEVELOPMENT_HISTORY.md) | Design iterations, assembly issues, debugging, calibration, and final observed limitations |
+| [Development roadmap and verification record](docs/DEVELOPMENT_ROADMAP.md) | Final evidence status and the tests that would be needed to substantiate further claims |
+| [Lessons learned](docs/LESSONS_LEARNED.md) | Engineering retrospective covering integration, safety, calibration, communication, and testing |
+| [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) | Academic guidance and project support |
 
 ## Engineering principles
 
 1. Keep the physical robot, firmware, analytical model, and CAD model distinguishable; a simulation result is not a hardware test.
 2. Treat servo values as commanded setpoints unless independent joint feedback is installed.
-3. Treat rail position as encoder-derived feedback only when the controller reports a valid reference/homed state.
+3. Treat rail position as encoder-derived feedback only when the controller reports a valid reference or homed state.
 4. Do not claim repeatability, accuracy, collision safety, or complete pick-and-place operation without recorded tests.
 5. Record calibration changes, test conditions, and known limitations alongside the implementation.
-
-## Getting started
-
-Exact run instructions will be added when the canonical laptop application and firmware source are committed. Do not assume every historical prototype uses the same ports, limits, or coordinate conventions.
+6. Preserve the submitted hardware state; later experimental changes should be identified separately and must not silently replace the final baseline.
 
 ## Documentation and evidence
 
-See the docs directory for the current technical baseline and development plan. The Phase 2 progress report is a historical snapshot dated 30 October 2026; values in it must be reconciled with the latest firmware, CAD calibration, and physical measurements before being treated as current.
+The technical baseline includes historical values from the Phase 2 progress report dated 30 October 2026 and supplied software excerpts. Those values are explicitly identified as historical where they have not been reconciled against the final physical build.
+
+The development history and lessons-learned document record the issues encountered during the project, including mechanical fit and fastener problems, power-distribution considerations, four-bar kinematics, coordinate calibration, coupled joint constraints, trajectory execution, and rail-position completion.
 
 ## Project owner
 
-Rebal Sherif — Mechatronics Engineering, Cairo University.
+**Rebal Sherif**  
+Mechatronics Engineering, Cairo University
