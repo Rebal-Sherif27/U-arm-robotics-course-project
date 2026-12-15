@@ -42,6 +42,14 @@ These labels are not interchangeable. In particular, commanded servo setpoints a
 | [Lessons learned](docs/LESSONS_LEARNED.md) | Engineering retrospective covering integration, safety, calibration, communication, and testing |
 | [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) | Academic guidance and project support |
 
+## Repository scope and reproducibility
+
+The current repository is a **documentation archive**, not yet a complete, reproducible source release. It contains the project overview, historical technical baseline, development record, verification summary, and lessons learned. The submitted firmware, desktop application, CAD assembly, wiring files, calibration datasets, and raw test logs are not currently included in the repository.
+
+Consequently, this repository documents the engineering work and its known limitations, but it does not currently provide enough files to rebuild, flash, or independently reproduce the complete system. Do not treat the historical excerpts and preliminary values in the technical baseline as a substitute for the exact submitted source and as-built configuration.
+
+If those deliverables are later published, add only the canonical submitted versions and identify their version, dependencies, hardware revision, and run/flash instructions. Add photographs, a demonstration video, and measured test results only when the media and records are available and accurately labelled.
+
 ## Engineering principles
 
 1. Keep the physical robot, firmware, analytical model, and CAD model distinguishable; a simulation result is not a hardware test.
