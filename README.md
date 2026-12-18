@@ -1,22 +1,16 @@
 # T2 — Rail-Mounted Robotic Arm
 
-A Robotics Engineering course project at Cairo University combining a three-joint articulated robotic arm with a motorised linear rail. The rail adds a prismatic positioning axis, extending the working envelope of the manipulator beyond a fixed-base configuration.
+A four-degree-of-freedom robotic arm mounted on a motorised linear rail, developed as a Robotics Engineering course project at Cairo University. The arm has three revolute positioning joints (base, shoulder, and a four-bar-driven elbow) and one prismatic rail axis. The gripper is an independent end effector.
 
-The project combined mechanical design and fabrication, a four-bar elbow mechanism, ESP32-based control, rail encoder and home-switch integration, analytical forward/inverse kinematics, Jacobian and singularity analysis, offline trajectory planning, and a CAD-based digital twin.
+The rail extends the manipulator's working envelope and adds a positioning variable to the arm's kinematic model. The intended application is pick-and-place between defined locations.
 
-> **Project status: Completed and submitted.** This repository preserves the engineering baseline, development history, documented capabilities, observed limitations, and lessons learned. Simulation results and software implementations are distinguished from physical hardware validation.
-
-## Kinematic concept
-
-![Conceptual T2 rail-mounted robotic arm schematic](media/robot_kinematic_schematic.svg)
-
-*Conceptual kinematic illustration, not to scale and not an as-built CAD drawing. It explains the rail axis, arm joints, four-bar elbow coupling, and gripper boundary.*
+> **Project status: completed and submitted.** This repository is the engineering documentation and physical-evidence archive. It is not yet a complete, reproducible source release.
 
 ## Physical prototype
 
-These photographs document the assembled T2 prototype and its visible mechanical hardware. They establish the physical build, not positioning accuracy, repeatability, or successful autonomous pick-and-place performance.
+The photographs show the assembled rail, carriage, arm, and four-bar elbow mechanism. They document the physical build; they are not measurements of positioning accuracy or repeatability.
 
-| Full rail assembly | Arm and four-bar linkage detail |
+| Full rail assembly | Arm and four-bar linkage |
 |---|---|
 | ![Full rail assembly](media/physical-prototype/01_full_rail_assembly.jpg) | ![Arm and four-bar linkage](media/physical-prototype/02_arm_and_four_bar_detail.jpg) |
 
@@ -24,71 +18,89 @@ These photographs document the assembled T2 prototype and its visible mechanical
 
 ![Rail-axis perspective](media/physical-prototype/03_rail_axis_perspective.jpg)
 
-## System at a glance
+## Engineering work
 
-- **Manipulator:** Three rotational positioning axes — base, shoulder, and elbow — with an independently actuated gripper.
-- **Elbow mechanism:** Four-bar linkage; the elbow servo command angle is not identical to the forearm's geometric angle.
-- **Linear axis:** Motorised carriage driven along a rail, with incremental encoder feedback.
-- **Embedded control:** ESP32-based actuator control, rail motor control, encoder acquisition, and Wi-Fi communication.
-- **Kinematics:** Analytical forward and inverse kinematics incorporating the four-bar linkage geometry.
-- **Digital twin and planning:** CAD mechanism model and offline Cartesian trajectory-planning tools.
-- **Intended application:** Pick-and-place positioning between defined locations.
+- **Mechanical design and assembly:** articulated arm, rail carriage, belt-driven linear motion, and a four-bar elbow linkage.
+- **Embedded control:** ESP32-based servo and rail-motor control, encoder acquisition, homing input, and Wi-Fi HTTP communication.
+- **Kinematics:** four-bar-aware forward and inverse kinematics with the rail represented as an additional prismatic coordinate.
+- **Motion analysis:** a 3×4 translational Jacobian, singularity analysis, a 28,000-sample software workspace survey, a simplified static gravity-torque estimate, and quintic MoveJ/MoveL trajectory analysis.
+- **Digital twin:** CAD assembly data rendered in a browser preview, with a proposed-pose approval step in the later software snapshot.
 
-## Final project outcome
+The Phase 3 report records a Jacobian finite-difference comparison of 3.4 × 10⁻⁷ and a maximum FK-to-IK round-trip joint error of 8.5 × 10⁻¹⁴ in its software tests. These are numerical model checks, not measurements of the physical robot.
 
-The course project was completed and submitted. The work integrated mechanical design, electrical bring-up, embedded control, kinematic modelling, and Python-based control/simulation software.
+## Control architecture
 
-The final documented limitation is inconsistent full rail extension during the scan/return sequence. The inverse-kinematics workflow was assessed as generally functional, but a valid IK solution did not always translate into the rail completing the requested physical travel. This limitation is retained in the project history rather than presented as resolved.
+The software evolved during the project. The Phase 3 report describes a Python Tkinter application and an ESP32-hosted web page. A later sim-first snapshot uses a local Python HTTP bridge, a browser dashboard, and a CAD preview:
 
-The repository uses evidence-based language:
-- **Implemented** describes a feature present in the software or hardware design.
-- **Bench-tested** describes a subsystem exercised in a controlled test.
-- **Simulation-verified** describes a result checked in a model or software environment.
-- **Hardware-validated** is reserved for a result supported by a physical test.
-- **Planned / not completed** identifies work that was not part of the validated final implementation.
+```mermaid
+flowchart LR
+    OP["Operator"] --> BROWSER["Browser dashboard + CAD preview"]
+    BRIDGE["Local Python bridge"] <--> BROWSER
+    CAD["CAD mesh data"] --> BROWSER
+    BRIDGE <--> ESP["ESP32 HTTP server"]
+    ESP --> PCA["Servo controller"]
+    ESP --> DRIVER["Rail motor driver"]
+    ENCODER["Rail encoder"] --> ESP
+    HOME["Home switch"] --> ESP
+    PCA --> ARM["Physical arm"]
+    DRIVER --> RAIL["Linear rail"]
+    ARM --> RAIL
+```
 
-These labels are not interchangeable. In particular, commanded servo setpoints are not measured joint feedback, and mathematical reachability does not establish collision-free or mechanically safe motion.
+The later bridge snapshot reads the embedded dashboard HTML and control limits from a local file named `yarab.ino`, serves `sim.js` and `cad.json`, and forwards supported requests to the ESP32 at `192.168.4.1`. The bridge and browser files are not currently committed here. See [System Architecture](docs/SYSTEM_ARCHITECTURE.md) and [Software and Firmware Compatibility](docs/SOFTWARE_COMPATIBILITY.md).
 
-## Repository guide
+## Results and known limitations
 
-| Document | Purpose |
+The project integrated a physical mechanism, ESP32 control, rail encoder and homing logic, four-bar kinematics, and software-based motion analysis. Later firmware source snapshots also include a rail `/goto` routine that converts a requested rail coordinate into an encoder target.
+
+The main observed integration limitation was inconsistent completion of the intended rail extension during the scan/return sequence. A valid inverse-kinematics solution did not guarantee that the carriage reached the requested physical position. The available record does not establish a definitive instrumented root cause.
+
+Important boundaries:
+
+- The arm servos have no independent position feedback in the documented configuration. Their angles are commanded setpoints, not measured joint positions.
+- Rail position is encoder-derived only after a valid home/reference state.
+- Later firmware snapshots disagree on the encoder span and counts-per-millimetre conversion.
+- The browser preview uses assumed visual calibration and animation speed, and its hard-coded joint ranges do not fully match the restrictive firmware variant.
+- The reviewed preview does not implement collision checking.
+- A complete, repeatable, hardware-validated autonomous pick-and-place cycle is not established by the available test record.
+
+The validation matrix records the evidence level for each subsystem. Source-level implementation, numerical verification, bench testing, and hardware validation are kept distinct.
+
+## Repository contents
+
+| Path | Purpose |
 |---|---|
-| [Project overview](docs/PROJECT_OVERVIEW.md) | Motivation, objectives, system breakdown, degrees of freedom, and intended workflow |
-| [Technical baseline](docs/TECHNICAL_BASELINE.md) | Historical hardware configuration, geometry, coordinate conventions, software excerpts, and known discrepancies |
-| [Development history](docs/DEVELOPMENT_HISTORY.md) | Design iterations, assembly issues, debugging, calibration, and final observed limitations |
-| [Final project status and verification record](docs/DEVELOPMENT_ROADMAP.md) | Final evidence status and the tests needed to substantiate stronger claims |
-| [Lessons learned](docs/LESSONS_LEARNED.md) | Engineering retrospective covering integration, safety, calibration, communication, and testing |
-| [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) | Academic guidance and project support |
-| [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Software/hardware boundaries and documented interfaces |
-| [Validation matrix](docs/VALIDATION_MATRIX.md) | Capability-by-capability distinction between software results and physical evidence |
-| [Software compatibility](docs/SOFTWARE_COMPATIBILITY.md) | Firmware variants, simulator assumptions, and known configuration mismatches |
+| [Project overview](docs/PROJECT_OVERVIEW.md) | Objectives, subsystems, degrees of freedom, and analytical results |
+| [Technical baseline](docs/TECHNICAL_BASELINE.md) | Historical dimensions, pin maps, firmware variants, and calibration discrepancies |
+| [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Phase 3 and later browser/bridge architecture |
+| [Software compatibility](docs/SOFTWARE_COMPATIBILITY.md) | Bridge validation, preview mismatch, firmware requirements, and paired-file constraints |
+| [Development history](docs/DEVELOPMENT_HISTORY.md) | Design, assembly, integration, debugging, and final observations |
+| [Project status](docs/DEVELOPMENT_ROADMAP.md) | Final status and evidence required for stronger claims |
+| [Validation matrix](docs/VALIDATION_MATRIX.md) | Capability-by-capability evidence assessment |
+| [Lessons learned](docs/LESSONS_LEARNED.md) | Engineering retrospective |
+| [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) | Project support and guidance |
+| [Physical and conceptual media](media/) | Prototype photographs and kinematic illustration |
 
-## Repository scope and reproducibility
+## Reproducibility and release scope
 
-The current repository is a **documentation and physical-evidence archive**, not yet a complete, reproducible source release. It contains the project overview, historical technical baseline, development record, verification summary, and lessons learned. The submitted firmware, local Python bridge, browser simulation assets, CAD assembly, wiring files, calibration datasets, and raw test logs are not currently included in the repository.
+The current GitHub repository contains documentation and selected visual evidence. It does not contain the canonical submitted firmware, the local Python bridge, browser simulation code, CAD mesh export, complete CAD assembly, wiring files, calibration datasets, or raw motion-test logs. As a result, a reader cannot currently rebuild, flash, or independently reproduce the complete system from this repository.
 
-Consequently, this repository documents the engineering work and its known limitations, but it does not currently provide enough files to rebuild, flash, or independently reproduce the complete system. Do not treat the historical excerpts and preliminary values in the technical baseline as a substitute for the exact submitted source and as-built configuration.
+The project files include multiple firmware and simulator revisions. They must be archived as a matched, versioned release before the repository is described as runnable. In particular, the exact sketch flashed on the submitted ESP32 and the accepted rail calibration have not been established.
 
-If those deliverables are later published, add only the canonical submitted versions and identify their version, dependencies, hardware revision, and run/flash instructions. The current photographs document the physical assembly; a demonstration video and measured validation results should be added only when the media and records are available and accurately labelled.
+## Evidence language
 
-## Repository citation
+- **Reported / documented:** stated in a project report or development record.
+- **Implemented in source:** present in a reviewed source snapshot; deployment is not implied.
+- **Numerically verified:** checked by a software calculation or model test.
+- **Bench-tested:** exercised on a subsystem under controlled conditions.
+- **Hardware-validated:** supported by recorded physical measurements and stated pass criteria.
+- **Not established:** the available evidence does not support the claim.
 
-A machine-readable citation record is provided in [`CITATION.cff`](CITATION.cff).
+These categories are deliberately separate. A source file containing a control routine does not prove that the routine was flashed or passed a physical test.
 
-## Engineering principles
+## Citation
 
-1. Keep the physical robot, firmware, analytical model, and CAD model distinguishable; a simulation result is not a hardware test.
-2. Treat servo values as commanded setpoints unless independent joint feedback is installed.
-3. Treat rail position as encoder-derived feedback only when the controller reports a valid reference or homed state.
-4. Do not claim repeatability, accuracy, collision safety, or complete pick-and-place operation without recorded tests.
-5. Record calibration changes, test conditions, and known limitations alongside the implementation.
-6. Preserve the submitted hardware state; later experimental changes should be identified separately and must not silently replace the final baseline.
-
-## Documentation and evidence
-
-The technical baseline includes historical values from the Phase 2 progress report dated 30 October 2026 and supplied software excerpts. Those values are explicitly identified as historical where they have not been reconciled against the final physical build.
-
-The development history and lessons-learned document record mechanical fit, power distribution, four-bar kinematics, coordinate calibration, coupled joint constraints, trajectory analysis, and rail-position completion. The technical baseline preserves earlier report values; the software compatibility note compares later source variants.
+See [`CITATION.cff`](CITATION.cff) for the machine-readable citation record.
 
 ## Project owner
 

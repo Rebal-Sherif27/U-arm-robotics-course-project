@@ -1,83 +1,105 @@
 # System Architecture
 
-## Scope
+## Overview
 
-The project evolved through more than one software architecture. The Phase 3 report describes a Python Tkinter desktop GUI communicating with the ESP32 over Wi-Fi HTTP. A later uploaded software snapshot uses a local Python HTTP bridge that serves a browser dashboard and CAD preview, then forwards supported requests to the ESP32. The later bridge and browser files are not yet archived together in this repository, and the exact firmware deployed on the physical controller has not been confirmed.
+T2 combines a rail-mounted four-DOF manipulator, ESP32 actuator controller, encoder-referenced rail axis, four-bar-aware kinematic model, and CAD-based digital twin. The software architecture changed during development; the Phase 3 report and the later browser/bridge package describe different interface revisions.
 
-## Phase 3 report architecture
+## 1. Physical and control architecture
 
-```mermaid
-flowchart LR
-    OP["Operator"] --> GUI["Python Tkinter GUI"]
-    GUI --> KIN["Four-bar FK / fixed-rail IK"]
-    GUI --> HTTP["Wi-Fi HTTP"]
-    HTTP <--> ESP["ESP32-WROOM"]
-    ESP --> SERVO["Base / shoulder / elbow servos"]
-    ESP --> MOTOR["Rail DC motor + driver"]
-    ENCODER["Rail encoder"] --> ESP
-    HOME["Home switch"] --> ESP
-    SERVO --> ROBOT["Physical rail-mounted arm"]
-    MOTOR --> ROBOT
-    ROBOT --> ENCODER
-```
+The mechanical system consists of a three-revolute-joint arm mounted on a motorised prismatic rail. The elbow servo drives a four-bar linkage. A separate gripper servo provides end-effector opening and closing.
 
-The Phase 3 report lists `kinematics.py`, ESP32 firmware, and `Python_Powered_GUI.py` as the cooperating components. It also documents an embedded ESP32 web page as an alternative operator interface. It warns against issuing commands simultaneously from both interfaces.
-
-## Later browser / bridge snapshot
+The later firmware source snapshots describe an ESP32, PCA9685 servo controller, L298N rail motor driver, incremental rail encoder, and home switch. Their pin maps differ from the earlier reports; see [Technical Baseline](TECHNICAL_BASELINE.md).
 
 ```mermaid
 flowchart LR
-    OP["Operator"] <--> BROWSER["Browser dashboard"]
-    BRIDGE["Local Python HTTP bridge"] <--> BROWSER
-    CAD["CAD mesh data: cad.json"] --> BROWSER
-    JS["Preview layer: sim.js"] --> BROWSER
-    BRIDGE <--> ESP["ESP32 HTTP server / RobotArm AP"]
-    ESP --> PCA["PCA9685 / servo outputs"]
-    ESP --> DRIVER["Motor driver / rail motor"]
-    ENCODER["Rail encoder"] --> ESP
-    HOME["Home switch"] --> ESP
-    PCA --> ROBOT["Physical rail-mounted arm"]
-    DRIVER --> ROBOT
-    ROBOT --> ENCODER
+    ESP["ESP32 controller + Wi-Fi HTTP"]
+    PCA["PCA9685 servo outputs"]
+    DRIVER["L298N motor driver"]
+    BASE["Base servo"]
+    SHOULDER["Shoulder servo"]
+    ELBOW["Elbow servo"]
+    GRIPPER["Gripper servo"]
+    MOTOR["DC rail motor"]
+    ENCODER["Incremental encoder"]
+    HOME["Home switch"]
+    RAIL["Rail carriage + arm"]
+
+    ESP --> PCA
+    PCA --> BASE
+    PCA --> SHOULDER
+    PCA --> ELBOW
+    PCA --> GRIPPER
+    ESP --> DRIVER --> MOTOR --> RAIL
+    RAIL --> BASE
+    ENCODER --> ESP
+    HOME --> ESP
 ```
 
-In the reviewed later snapshot, the Python bridge reads the embedded page from a local firmware file named `yarab.ino`, serves the page and local simulation assets, and proxies supported HTTP calls to the ESP32 access point at `192.168.4.1`. The browser renders CAD mesh data from `cad.json` and uses `sim.js` for the preview and approval flow.
+The encoder measures the rail axis only. The documented servo configuration has no independent joint encoders or potentiometers, so the controller's joint values are commanded setpoints rather than measured shaft angles.
 
-This later bridge is not a Tkinter desktop GUI. It is a local HTTP server plus a browser-based dashboard. The bridge, `yarab.ino`, `sim.js`, and `cad.json` must be treated as a matched release; mixing versions can break firmware parsing or command checks.
+## 2. Phase 3 report architecture
 
-## Subsystem responsibilities and evidence boundary
+The Phase 3 report describes a Python Tkinter desktop GUI communicating with the ESP32 over Wi-Fi HTTP. It also documents the embedded ESP32 web page as an operator interface. The report warns against simultaneous command sources.
 
-| Subsystem | Responsibility | Evidence boundary |
+Its analytical software includes four-bar-aware forward and inverse kinematics, a 3×4 translational Jacobian, singularity analysis, workspace sampling, and offline MoveJ/MoveL trajectory generation. The trajectories documented in that report were not physically executed as a validated trajectory-tracking system.
+
+## 3. Later local bridge and browser preview
+
+A later sim-first software snapshot uses a local Python HTTP server and browser interface:
+
+```mermaid
+flowchart LR
+    OP["Operator"] <--> UI["Browser dashboard"]
+    PY["t2_sim.py · 127.0.0.1:8000"] <--> UI
+    HTML["Embedded dashboard HTML in yarab.ino"] --> PY
+    CAD["cad.json · CAD mesh data"] --> JS["sim.js · preview and approval"]
+    JS --> UI
+    PY <--> ESP["ESP32 HTTP server · 192.168.4.1"]
+    ESP --> PCA["PCA9685"]
+    ESP --> DRIVER["L298N"]
+    PCA --> JOINTS["Arm servos"]
+    DRIVER --> MOTOR["Rail motor"]
+    ENCODER["Rail encoder"] --> ESP
+    HOME["Home switch"] --> ESP
+```
+
+The bridge reads the embedded HTML from `yarab.ino`, inserts configuration values parsed from that sketch, and serves `sim.js` and `cad.json`. It proxies the supported API routes to the ESP32 access point.
+
+The newer Python snapshot validates `/pose` commands against firmware limits and the shoulder/elbow clearance rule before forwarding them. However, the reviewed browser JavaScript retains its own wider hard-coded joint ranges and does not consume the injected clearance configuration. The bridge can reject a pose that the preview allowed. See [Software and Firmware Compatibility](SOFTWARE_COMPATIBILITY.md).
+
+This is a local Python bridge plus browser CAD preview, not a Tkinter desktop GUI.
+
+## 4. Component responsibilities and evidence boundaries
+
+| Component | Responsibility | Evidence boundary |
 |---|---|---|
-| Operator interface | Joint controls, rail jog, FK/IK, status, and target input | Phase 3 report documents a Tkinter GUI; later source includes a browser dashboard. A screenshot marked CONNECTION LOST / NOT HOMED is interface evidence, not a live connected control test. |
-| Kinematics | Four-bar-aware FK/IK with rail coordinate | Analytical equations and software round-trip checks are documented. They do not establish physical wrist-position accuracy. |
-| Jacobian and singularity analysis | 3×4 translational Jacobian, manipulability and condition-number checks | Numerically compared against finite differences at a reference pose; not physically validated. |
-| Trajectory planner | Quintic MoveJ and MoveL planning | Offline simulation only in the Phase 3 report; those trajectories were not executed on the physical arm. |
-| ESP32 controller | Servo command interface, rail motor direction, encoder acquisition, home-switch handling, Wi-Fi HTTP | Multiple source revisions exist. The deployed firmware identity and exact as-built wiring are not established in this repository. |
-| Rail axis | DC motor, driver, encoder and home reference | Phase 3 report says no calibrated absolute rail positioning in that revision. Later source variants include a `/goto` target-count routine; millimetre scale and full-stroke performance remain unverified across variants. |
-| CAD preview | Rendered articulated model and motion preview | Software visualisation only. The reviewed `sim.js` says collision checking is absent and uses assumed visual calibration offsets / animation speed. |
+| ESP32 controller | Servo commands, rail motor outputs, encoder acquisition, home-switch handling, HTTP endpoints | Multiple source variants exist. The flashed sketch and final wiring are not identified in the archive. |
+| PCA9685 and servos | Drive base, shoulder, elbow, and gripper | Command output is documented; independent joint feedback is not. |
+| Rail motor and encoder | Translate the carriage and report encoder counts | Later source implements target-count motion; the accepted millimetre scale and full-stroke performance are not validated. |
+| Kinematics | Four-bar FK/IK using rail, base, shoulder, and elbow coordinates | Numerical model checks are reported; physical endpoint accuracy is not established. |
+| Jacobian and singularity analysis | Describe local translational behaviour and singular configurations | Numerical comparison against finite differences is reported; physical validation is not. |
+| Trajectory analysis | Generate and analyse quintic MoveJ/MoveL samples | Offline analysis; not a validated physical trajectory-tracking result. |
+| Python bridge | Serve browser files and proxy supported HTTP requests | Source snapshot includes request validation and scheduling; end-to-end testing is not recorded in the repository. |
+| Browser CAD preview | Render the assembly and preview proposed poses | Visualisation only. The reviewed code uses assumed calibration values and does not implement collision checking. |
 
-## Firmware / preview compatibility
+## 5. Kinematic coordinate convention
 
-The later bridge attempts to extract joint limits, rest pose, and a coupled shoulder/elbow clearance rule from the chosen firmware source. The reviewed `sim.js` snapshot instead contains independent hard-coded joint limits and startup angles. A restrictive firmware can therefore reject a pose that the browser preview appears to accept.
+The positioning state is:
 
-The bridge also expects particular firmware constant names and a parseable clearance expression. Older controller sketches without those symbols are not drop-in compatible. The variants and mismatch are described in [Software Compatibility](SOFTWARE_COMPATIBILITY.md).
+`q = [d_{rail}, q_{base}, q_{shoulder}, q_{elbow}]`
 
-## Vision extension boundary
+The four-bar closure converts the elbow servo command into the forearm orientation used by the geometry. The reported Cartesian endpoint is the wrist point; the gripper-tip offset is excluded.
 
-The poster describes a proposed ESP32-S3 camera-to-laptop pipeline. It explicitly labels the vision/control loop as not implemented or validated. Camera access-point connectivity was tested, but the image sensor and stream were not verified in the project report. Do not present vision-based autonomous operation as a completed capability.
+The later firmware sketches use a world rail coordinate in which the home coordinate is offset by 55 mm:
 
-## Coordinate convention
+`d_{world} = 55 	ext{mm} + x_{carriage}`
 
-The positioning model is:
+That offset is part of the coordinate transform, not additional physical carriage stroke.
 
-`q = [d_rail, q1, q2, q3]`
+## 6. Vision extension
 
-It contains one prismatic rail coordinate and three revolute arm coordinates. The elbow servo drives a four-bar linkage; its command angle differs from the effective forearm angle. The reported FK/IK endpoint is the wrist point, with the gripper fingertip offset excluded.
+The final poster describes a proposed ESP32-S3 camera-to-laptop pipeline. The image sensor and continuous image stream were not verified in the project report, and the vision/control loop is not a completed capability. It should remain labelled as proposed work.
 
-## Source basis
+## 7. Release status
 
-- T2 Phase 3 Technical Report, 1 December 2026.
-- T2 Final Poster, CUFE-STEP Fall 2026.
-- Later uploaded `t2_sim.py`, `sim.js`, and controller sketch excerpts.
-- `docs/SOFTWARE_COMPATIBILITY.md` for the source-level version comparison.
+The GitHub repository currently contains documentation and selected photographs/illustrations, not the complete runtime files. A reproducible release requires the exact paired firmware, bridge, browser script, CAD data, dependencies, configuration, and validation records. The currently deployed firmware remains unconfirmed.

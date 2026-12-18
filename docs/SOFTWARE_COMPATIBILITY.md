@@ -1,83 +1,108 @@
 # Software and Firmware Compatibility
 
-## Purpose
+## Review scope
 
-T2 evolved through several firmware and operator-interface revisions. The uploaded files do not form one self-evidently matched release. This note records the specific compatibility problems found when comparing the later local Python bridge, browser simulation, and the firmware source variants available in the project files.
+This document compares the later local bridge and browser preview snapshots available in the project files, including `t2_sim(2).py` and `sim(1).js` dated 15 December 2026, with the firmware variants described in [Technical Baseline](TECHNICAL_BASELINE.md).
 
-**The exact firmware flashed on the physical ESP32 is not established by the available records.** This page must not be read as identifying the deployed build.
+The files are not a matched release by default. The exact sketch flashed on the physical ESP32 remains unconfirmed.
 
-## 1. Local bridge assumptions
+## 1. Runtime layout
 
-The reviewed `t2_sim.py` snapshot reads a local firmware source file named `yarab.ino` and parses its HTML page and configuration. The bridge expects identifiers for:
+The later sim-first package uses:
 
-- `BASE_MIN` and `BASE_MAX`
-- `SHOULDER_MIN` and `SHOULDER_MAX`
-- `ELBOW_MIN` and `ELBOW_MAX`
-- `REST_BASE_DEG`, `REST_SHOULDER_DEG`, and `REST_ELBOW_DEG`
-- A recognisable shoulder/elbow clearance expression
+| File | Role |
+|---|---|
+| `t2_sim.py` | Local Python HTTP server and request bridge |
+| `yarab.ino` | Source file from which the bridge extracts the embedded ESP32 dashboard HTML and joint configuration |
+| `sim.js` | Browser-side CAD renderer, pose preview, and approval interception |
+| `cad.json` | Exported CAD mesh and assembly data |
 
-It injects the extracted values into the browser page as `T2_LIMITS`, `T2_START`, and `T2_CLEARANCE`. An older sketch without the rest-pose constants or a parseable clearance expression is not compatible with this dynamic parsing path.
+The bridge listens on `127.0.0.1:8000` and proxies supported requests to the ESP32 access point at `192.168.4.1`. Its recognised API paths include `/status`, `/fk`, `/ik`, `/pose`, `/motor`, `/goto`, and `/keepalive`.
 
-A further implementation detail: the script reads `yarab.ino` at module import. Its demo mode therefore still depends on the firmware file being present. This is a packaging dependency, not proof of hardware connectivity.
+The Phase 3 Tkinter application is an earlier interface architecture. It should not be described as the user interface for this later browser-based snapshot.
 
-## 2. Browser preview mismatch
+## 2. Firmware file dependency
 
-The reviewed `sim.js` snapshot contains its own fixed preview configuration:
+The reviewed bridge reads `yarab.ino` from the same directory. It extracts the embedded page from the sketch's `R"HTML(... )HTML"` block and parses these identifiers:
+
+- `BASE_MIN`, `BASE_MAX`
+- `SHOULDER_MIN`, `SHOULDER_MAX`
+- `ELBOW_MIN`, `ELBOW_MAX`
+- `REST_BASE_DEG`, `REST_SHOULDER_DEG`, `REST_ELBOW_DEG`
+- The shoulder/elbow clearance expression matching `shoulderDeg >= value && elbowDeg > value`
+
+The bridge also reads `yarab.ino` at module import. If the file is absent, the Python process can fail before the server starts, including in `--demo` mode. If required constants or the embedded HTML block are absent, the dashboard page-generation request can fail. Demo mode therefore does not remove the local sketch-file dependency.
+
+A sketch named `T2_Simulation_Motor_Recovery.ino` or `T2_Robotic_Arm_ShoulderMin95.ino` is not automatically compatible by filename. The bridge expects the local file `yarab.ino`; the file must be the intended paired source and contain the symbols and embedded page that the bridge parses.
+
+## 3. Bridge-side command validation in the newer Python snapshot
+
+The 15 December bridge snapshot adds checks at the `/pose` boundary before forwarding a joint command to the ESP32:
+
+1. Reads each joint's minimum and maximum from `yarab.ino`.
+2. Requires all three joint query parameters.
+3. Rejects non-finite values and values that are not whole degrees.
+4. Rejects values outside the parsed per-joint limits.
+5. Parses and enforces the shoulder/elbow clearance condition.
+6. Rebuilds the forwarded request from the validated integer values.
+
+The bridge returns HTTP 422 for out-of-range or clearance-invalid poses and HTTP 400 for malformed commands or parsing failures. This is a useful additional command guard; it does not replace the firmware checks.
+
+The same snapshot serialises ordinary ESP32 requests with a lock, lets keepalive and rail STOP requests bypass that queue, and retries a failed network request once. These are source-level behaviours. The available project record does not include a regression-test log proving each case under load.
+
+## 4. Browser preview is still out of sync
+
+The reviewed `sim(1).js` snapshot contains its own fixed preview configuration:
 
 - Base: 35–180°.
 - Shoulder: 0–180°.
 - Elbow: 0–125°.
 - Initial displayed pose: 35° / 50° / 60°.
 
-Those constants are independent of the bridge-injected configuration in the reviewed file. The preview also does not apply the bridge-injected shoulder/elbow clearance rule before showing the approval action.
+Although the Python bridge injects `T2_LIMITS`, `T2_START`, and `T2_CLEARANCE` into the served page, this JavaScript snapshot continues to use its own hard-coded `FW` and `START` values. It does not apply the parsed shoulder/elbow clearance condition before opening the approval prompt.
 
-This is a concrete mismatch with the 95°-minimum firmware source: a pose with shoulder 50° and elbow 60° passes the browser preview's broader ranges but violates that firmware's shoulder minimum. The same preview limits also exceed its elbow maximum of 88°. The ESP32's own checks remain the final command guard, but the visual approval preview is misleading when the paired files are mismatched.
+This creates two different behaviours:
 
-## 3. Firmware source variants inspected
+- With the restrictive 95°-minimum firmware, a shoulder command of 50° is invalid even though the browser preview accepts it.
+- When the bridge is paired with a source that contains the restrictive limits and clearance expression, the bridge rejects that request with HTTP 422 before forwarding it. If the bridge is bypassed or paired with a different sketch, the ESP32 remains the final command guard.
 
-| Source file | Base | Shoulder | Elbow | Rest / startup | Rail span and assumed travel |
-|---|---:|---:|---:|---|---|
-| `T2_Final_Rail_Aware_FK_IK.ino` | 35–180° | 0–180° | 0–125° | 35/50/60° startup | 7,537 counts / 850 mm |
-| `T2_Robotic_Arm_ShoulderMin95.ino` | 35–180° | 95–180° | 0–88° | 110/180/30° rest | 7,131 counts / 850 mm |
+The preview can therefore show a pose that is not executable. This is a user-interface consistency defect, even though the bridge adds a second validation layer.
 
-The 95°-minimum variant includes the coupled rule: when shoulder is at or above 171°, elbow must not exceed 30°. The source comments explicitly say the 850 mm usable stroke assumption and calculated scale need physical revalidation.
+## 5. CAD preview is not measured joint feedback
 
-The Phase 3 report is an earlier dated record. It specifies base 35–180°, shoulder 0–100°, elbow 0–125°, and says encoder counts/mm and absolute rail positioning were not sufficiently calibrated in that revision. These descriptions refer to different points in development.
+The browser model distinguishes the encoder-derived rail reading from commanded servo angles. Its animation uses an assumed servo speed of 200 degrees/second; the CAD mounting yaw is described in the source as a visual estimate. Neither value is a measured calibration.
 
-## 4. Rail conversion differences
+The reviewed preview explicitly states that collision checking is not implemented. A visually plausible animation does not prove mechanical clearance, trajectory safety, or physical tracking accuracy.
 
-- 7,131 / 850 = **8.3894 counts/mm**.
-- 7,537 / 850 = **8.8671 counts/mm**.
-- The Phase 2 report's older preliminary estimate was approximately **3.95 counts/mm** over an estimated 925 mm stroke.
+## 6. Demo mode
 
-The 55 mm base-radius/world-coordinate offset in the later sketches is separate from the physical carriage stroke. The presence of a conversion constant in firmware is not proof that it is calibrated against a measured physical distance.
+The bridge's `--demo` mode returns synthetic status data and simulates rail movement at an arbitrary 100 mm/s. It is useful for demonstrating the browser interaction without connecting to the motor, but it is not a physical model of the motor, encoder, homing switch, or robot dynamics.
 
-## 5. What the later firmware source implements
+It still requires the local `yarab.ino` file and the local browser assets.
 
-The two inspected rail-aware firmware variants contain a `/goto` handler that requires homing, converts a requested world-coordinate position into an encoder target, moves in the appropriate direction, checks a configured count tolerance, and uses encoder-stall detection to stop an unsuccessful move.
+## 7. Firmware variants
 
-That establishes a later source-level target-count positioning implementation. It does **not** establish:
-- Which of the variants is flashed.
-- Which counts/mm calibration was finally accepted.
-- That the carriage reaches the requested position accurately.
-- That repeated full-stroke or scan/return tests passed.
+| Source snapshot | Base | Shoulder | Elbow | Rest pose | Encoder scale assumption |
+|---|---:|---:|---:|---|---:|
+| `T2_Final_Rail_Aware_FK_IK.ino` | 35–180° | 0–180° | 0–125° | 35/50/60° startup | 7,537 / 850 = 8.8671 counts/mm |
+| `T2_Robotic_Arm_Trajectory_RailFix.ino` | 35–180° | 85–180° | 0–88° | 110/180/30° | 7,131 / 850 = 8.3894 counts/mm |
+| `T2_Robotic_Arm_ShoulderMin95.ino` | 35–180° | 95–180° | 0–88° | 110/180/30° | 7,131 / 850 = 8.3894 counts/mm |
 
-## 6. Required matched-release checks
+The 95°-minimum source rejects poses where shoulder is at or above 171° and elbow exceeds 30°. These source variants disagree on joint limits and rail conversion. None is identified as the deployed build.
 
-Before publishing a runnable release:
+## 8. Matched-release requirements
 
-1. Identify and retain the exact source sketch used for the final ESP32 upload.
-2. Keep that sketch with the matching bridge, `sim.js`, and `cad.json`.
-3. Have the preview read the same joint limits, rest pose and coupled clearance rule as the bridge and firmware.
-4. Test invalid poses at three layers: preview, bridge, and ESP32.
-5. Recalibrate the rail using ruler-measured forward and reverse travel, recording raw counts and reference position.
-6. Run demo mode without requiring physical firmware files, or document the firmware-source dependency clearly.
-7. Clearly label simulated motion separately from hardware motion.
+Before describing the package as runnable or publishing a release:
 
-## Source files reviewed
+1. Identify the exact sketch flashed to the physical ESP32 and preserve that file unchanged.
+2. Choose one canonical local firmware filename or make the bridge accept an explicit firmware path.
+3. Make the browser preview consume the bridge-injected limits, rest pose, and clearance rule instead of maintaining separate constants.
+4. Check invalid poses in the preview, bridge, and firmware, and test that each layer reports the same reason.
+5. Verify `--demo` works without a physical firmware file, or document and test the current dependency.
+6. Keep `t2_sim.py`, `yarab.ino`, `sim.js`, and `cad.json` together as a versioned matched package.
+7. Recalibrate the rail against measured forward and reverse travel before publishing a millimetre-accuracy claim.
+8. Label synthetic demo motion, CAD animation, encoder feedback, commanded servo values, and physical motion separately.
 
-- `t2_sim.py` — local Python bridge and firmware parsing.
-- `sim.js` — browser CAD preview and command interception.
-- `T2_Final_Rail_Aware_FK_IK.ino` — earlier rail-aware controller source.
-- `T2_Robotic_Arm_ShoulderMin95.ino` — restrictive joint-range controller source.
-- T2 Phase 3 Technical Report, dated 1 December 2026.
+## Current conclusion
+
+The newer bridge improves command validation and request scheduling, but the browser preview remains configured for a wider joint envelope. The package is not yet a self-contained, verified release, and the currently deployed firmware and accepted rail calibration remain unconfirmed.
