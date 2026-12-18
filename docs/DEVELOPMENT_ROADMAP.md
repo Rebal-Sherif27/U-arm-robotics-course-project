@@ -1,76 +1,46 @@
-# Final Project Status and Verification Record
+# Final Project Status and Archive Roadmap
 
 ## Project closure
 
-T2 was completed and submitted. This document records the final evidence status supported by the Phase 2 and Phase 3 reports, later firmware and interface source snapshots, and the development record.
+T2 was completed and submitted. The physical prototype is treated as frozen for this project version; the remaining work is documentation, source archiving, and portfolio presentation rather than further hardware modification.
 
-Project completion is not treated as proof that every intended capability passed physical validation. Where the available evidence describes an implementation, simulation, historical test, or unresolved limitation, that distinction is retained.
+The project combined mechanical design and assembly, embedded control, four-bar kinematics, rail encoder integration, numerical motion analysis, and a CAD-based digital twin. Completion of the course project does not mean every planned capability passed physical validation.
 
-## Evidence terminology
+## Final status
 
-- **Documented:** Described in a supplied report, source excerpt, or development record.
-- **Implemented in prototype:** A software or hardware implementation is evidenced; full validation is not implied.
-- **Bench-tested:** A subsystem was exercised in a controlled test.
-- **Numerically / simulation-verified:** Checked in software or a simulation environment.
-- **Hardware-validated:** Supported by a recorded physical test under stated conditions.
-- **Open / not established:** The available evidence does not establish the claim.
-
-## Final status snapshot
-
-| Workstream | Evidence in the project record | Final documentation status |
+| Workstream | Supported result | Remaining evidence boundary |
 |---|---|---|
-| Mechanical arm and rail | Assembly and mechanical development are documented in the project history and Phase 2 material. | Built and submitted; final revision photographs and a complete as-built drawing should accompany any detailed configuration claims. |
-| Servo control | Historical report describes individual PWM tests and the development record documents servo command and limit work. | Prototype control documented; do not imply independent joint-position feedback. |
-| Rail motor and encoder | Phase 3 documents encoder acquisition, homing and rail jog. Later firmware snapshots add an encoder-count `/goto` target routine. | Rail target-count positioning is implemented in later source variants; scale constants disagree and final scan/return extension remained inconsistent. |
-| Homing and travel reference | Phase 3 report documents startup homing; later target-positioning code requires a valid homed state. | Behaviour varies by firmware revision. The flashed sketch and final physical calibration are not identified by the current archive. |
-| Four-bar FK/IK | Supplied Python implementation and development history describe four-bar-aware forward and inverse kinematics. | Analytical implementation documented; physical positioning accuracy requires separate measured-pose evidence. |
-| ESP32-side kinematics | A C++ appendix is identified in the historical report. | Compilation and final hardware validation are not established by the available repository contents. |
-| CAD digital twin | An offline CAD planner excerpt and calibration history are documented. | Offline modelling and planning are documented; do not imply that the planner itself sends actuator commands. |
-| Trajectory execution | Trajectory and sweep development, intermediate constraint rejections, and execution issues are recorded. | Partial execution behaviour documented; do not claim all planned paths completed successfully. |
-| Collision checking | The supplied offline planner excerpt does not establish collision checking. | Not established; do not describe the system as collision-safe. |
-| Integrated pick-and-place | Pick-and-place is the intended application, but the available records identify incomplete rail extension during scan/return. | Do not claim fully validated autonomous pick-and-place unless separate end-to-end physical evidence is added. |
+| Mechanical arm and rail | Physical prototype assembled and submitted; photographs document the build | Complete as-built dimensions and final revision drawing are not in the repository |
+| Servo control | Firmware source contains base, shoulder, elbow, and gripper actuation | Exact deployed sketch and measured joint positions are unknown |
+| Rail motor and encoder | Encoder acquisition, homing logic, and later target-count `/goto` source are documented | Rail scales differ between source variants; full-stroke completion remained inconsistent |
+| Four-bar FK/IK | Analytical implementation and software round-trip checks reported | Physical endpoint accuracy is not established |
+| Jacobian and singularity analysis | 3×4 translational Jacobian and numerical analysis reported | No physical differential-motion validation |
+| Workspace | 28,000-sample software workspace survey reported | Not a measured physical reach envelope |
+| MoveJ / MoveL | Quintic offline trajectory generation and analysis documented | Physical trajectory tracking is not established |
+| CAD digital twin | CAD assembly rendering and browser preview code are represented in the project files | Preview calibration uses assumptions and has no collision checking |
+| Integrated pick-and-place | Intended system application | A repeatable, end-to-end hardware-validated cycle is not established |
 
-Later firmware variants and the preview/bridge mismatch are compared in [Software and Firmware Compatibility](SOFTWARE_COMPATIBILITY.md). The compatibility record is source-level evidence; it does not identify the deployed binary.
+## Principal observed limitation
 
-## Final known limitation
+The final project record identifies inconsistent completion of the intended rail extension during the scan/return sequence. The inverse-kinematics workflow was assessed as generally functional, but a mathematically valid rail/joint target did not guarantee that the carriage reached the requested physical position.
 
-The final project assessment recorded that the inverse-kinematics workflow was generally functional, while the rail did not consistently complete the intended extension during the scan/return sequence.
+The available records do not establish an instrumented root cause. The limitation is therefore described as observed behaviour, not assigned an unverified diagnosis.
 
-This distinction matters:
-- A valid IK candidate establishes a mathematical solution under the model's assumptions.
-- A commanded rail coordinate is a target, not proof that the carriage reached it.
-- Physical execution must be assessed using the measured encoder position and the controller's completion or stop state.
+## Documentation and release work
 
-The available record does not establish a definitive instrumented root cause for the inconsistent rail completion. The limitation is therefore reported as an observed behaviour, not assigned an unproven diagnosis.
+The following work can improve the archive without changing the submitted hardware:
 
-## Validation claims and evidence discipline
+1. Preserve the exact firmware sketch and compiled upload record used for the submitted ESP32.
+2. Publish the matching `t2_sim.py`, `sim.js`, `cad.json`, and local configuration as one versioned release.
+3. Make the preview, bridge, and firmware use one joint-limit, rest-pose, and clearance configuration.
+4. Resolve the 7,131-versus-7,537 encoder-span discrepancy using the deployed source and existing measured records; do not select a value by convenience.
+5. Add the final wiring diagram, power distribution, BOM, and as-built dimensions if they are available.
+6. Add raw logs, measured test tables, and a demonstration video only when those records exist and can be labelled accurately.
 
-Before publishing a quantitative performance claim, retain the corresponding test record. At minimum, a useful record should identify:
+These are archive/reproducibility improvements, not claims that the submitted robot is being reopened for further physical development.
 
-- Test ID and date.
-- Hardware revision and firmware/software version.
-- Initial state and reference datum.
-- Target command and expected result.
-- Measured response, including encoder position where applicable.
-- Pass criteria and actual outcome.
-- Evidence file, such as a log, photograph, plot, or continuous demonstration video.
-- Limitations and any relevant environmental or setup conditions.
+## Validation record standard
 
-Servo command values must not be described as measured joint angles unless independent feedback is available. Encoder feedback applies to the rail axis only. A Wi-Fi STOP must not be described as a hardwired emergency stop.
+Quantitative performance claims should point to a test record that identifies the hardware revision, firmware/software version, test date, initial reference, command, measured response, acceptance tolerance, and result. Photos of the assembled mechanism establish the build; they do not establish accuracy, repeatability, collision safety, or autonomous task completion.
 
-## Further work — outside the submitted project
-
-The following are useful directions for a future revision or a new build; they are not represented as unfinished obligations for the submitted project:
-
-1. Archive the exact submitted firmware, desktop application, CAD assembly, and calibration files as a versioned final baseline.
-2. Publish the final as-built wiring diagram, power architecture, pin map, and mechanical bill of materials.
-3. Reconcile historical rail measurements and joint limits against the final hardware configuration.
-4. Add repeatable rail tests in both directions, including full out-and-back cycles with target-versus-measured encoder records.
-5. Compare FK predictions with multiple measured physical reference poses.
-6. Validate complete trajectories against joint limits, coupled clearance constraints, linkage closure, branch continuity, rail limits, and actuator constraints before execution.
-7. Add and validate collision checking before making collision-safety claims.
-8. Preserve an end-to-end demonstration and trial record if autonomous pick-and-place performance is demonstrated in a future revision.
-
-## Project boundary
-
-The robot was submitted, and no further physical modifications are planned for this project version. Documentation, source archiving, and portfolio presentation can continue without changing the submitted hardware baseline.
+See [Validation Matrix](VALIDATION_MATRIX.md) for the current claim-by-claim assessment and [Software and Firmware Compatibility](SOFTWARE_COMPATIBILITY.md) for the later bridge/preview mismatch.

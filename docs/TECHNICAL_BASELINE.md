@@ -1,108 +1,125 @@
-# Technical Baseline
+# Technical Baseline and Configuration History
 
-This document consolidates the supplied Phase 2 progress report and software excerpts. It deliberately preserves unresolved discrepancies instead of silently choosing one set of values.
+This document separates report-era values from later source variants. It does not declare one of the uploaded firmware files to be the deployed hardware baseline: the exact sketch flashed on the submitted ESP32 has not been identified.
 
-## 1. Hardware described in the Phase 2 report
+## 1. Kinematic configuration
 
-| Subsystem | Historical configuration |
-|---|---|
-| Controller | ESP32-WROOM-32U development board |
-| Main joints | Three MG995 servos |
-| Gripper | SG90 servo |
-| Rail motor | 12 V 25GA370 DC gear motor with incremental encoder |
-| Motor driver | L298N |
-| Servo supply | XL4016 buck converter |
-| Encoder A/B | GPIO 32 / GPIO 33 |
-| Motor direction inputs | GPIO 25 / GPIO 23 |
-| Servo GPIOs | Base 4; tilt 1 17; tilt 2 2; gripper 19 |
+The positioning mechanism has four degrees of freedom:
 
-These values are transcribed from the historical report; they are not asserted to be the latest live firmware configuration. Verify the current wiring and firmware before changing hardware. The report notes GPIO 2 is an ESP32 strapping pin.
+`q = [d_{rail}, q_{base}, q_{shoulder}, q_{elbow}]`
 
-## 2. Rail and encoder measurements
+The rail is prismatic; base, shoulder, and elbow are revolute. The elbow servo drives a four-bar linkage, so the servo command angle is not the same as the equivalent forearm angle. The gripper opens and closes independently.
 
-The report recorded preliminary endpoint readings of +940 and -2711 counts, a span of about 3651 counts. It estimated 925 mm usable travel and approximately 3.95 counts/mm (about 0.25 mm/count). These are preliminary historical values, not the current calibration. Replace them with a ruler-based measurement and controlled encoder test.
+The analytical model reports the wrist point. The gripper fingertip/tool-centre-point offset is excluded from the documented model.
 
-A raw encoder count is not automatically an absolute carriage position. Position must be tied to a valid reference or a validated restoration method. Record home datum, sign convention, usable travel, and counts/mm together.
+## 2. Geometry used by the analytical model
 
-## 3. Analytical geometry in supplied kinematics.py
+The Phase 2 model dimensions retained by the later kinematics and firmware excerpts are:
 
 | Parameter | Value | Meaning |
 |---|---:|---|
-| l0 | 10.0 mm | Base-axis offset |
-| h1 | 129.0 mm | Base-to-shoulder vertical offset |
-| l1 | 30.2 mm | Horizontal shoulder offset |
-| l2 | 160.0 mm | Upper arm link |
-| l3 | 160.0 mm | Forearm link |
-| l31 | 47.8 mm | Inner four-bar crank |
-| l3o | 60.0 mm | Outer four-bar crank |
-| l4 | 160.0 mm | Rear parallel link |
-| l5, d5 | 0.0 mm | Wrist endpoint convention; gripper offset excluded |
+| `l0` | 10.0 mm | Base-axis offset |
+| `h1` | 129.0 mm | Base-to-shoulder vertical offset |
+| `l1` | 30.2 mm | Horizontal shoulder offset |
+| `l2` | 160.0 mm | Upper-arm link |
+| `l3` | 160.0 mm | Forearm link |
+| `l31` | 47.8 mm | Inner four-bar crank |
+| `l3o` | 60.0 mm | Outer four-bar crank |
+| `l4` | 160.0 mm | Rear parallel link |
+| `l5`, `d5` | 0.0 mm | Wrist endpoint convention; gripper offset excluded |
 
-The forward-kinematics function converts the elbow servo angle to an equivalent forearm angle through four-bar closure, then calculates the wrist position including rail displacement. The inverse-kinematics function solves base, shoulder, and elbow servo angles for a fixed rail position and checks geometric reachability and optional software limits.
+These are model dimensions. The repository does not include a final as-built measurement report proving every value against the submitted mechanism.
 
-## 4. Joint-limit discrepancy
+## 3. Historical report configurations
 
-The supplied kinematics.py declares base 35–180 degrees, shoulder 0–100 degrees, and elbow 0–125 degrees. The Phase 2 report documents historical firmware limits of base 0–180 degrees, tilt 1 0–112 degrees, and tilt 2 0–73 degrees. Neither set should be assumed to represent the latest calibrated hardware limits. Reconcile against current firmware and physical stops before commanding motion.
+### Phase 2 report — 30 October 2026
 
-## 5. Software components identified in supplied excerpts
+The report lists an ESP32-WROOM-32U, three MG995 arm servos, an SG90 gripper servo, a 12 V 25GA370 DC gear motor with incremental encoder, an L298N motor driver, and an XL4016 buck converter for the servo supply.
 
-### Tkinter control dashboard
-The supplied desktop dashboard connects to the ESP32 at 192.168.4.1, polls /status, sends joint commands through /pose, sends rail jog commands through /motor, and performs local FK and fixed-rail IK. It imports limits from kinematics.py, so the limit discrepancy above applies to this dashboard excerpt.
+| Function | Phase 2 report value |
+|---|---|
+| Encoder A/B | GPIO 32 / GPIO 33 |
+| Motor direction inputs | GPIO 25 / GPIO 23 |
+| Base servo | GPIO 4 |
+| Tilt 1 servo | GPIO 17 |
+| Tilt 2 servo | GPIO 2 |
+| Gripper servo | GPIO 19 |
 
-### Offline CAD Cartesian planner
-The supplied planner describes itself as offline and does not send actuator commands. It maps CAD coordinates to world coordinates, solves passive linkage closure and Cartesian IK using SciPy least_squares, and generates sampled MoveJ or MoveL trajectories with quintic time scaling. It checks linkage closure, endpoint residual, line deviation, and discontinuous branch changes.
+The report recorded preliminary rail endpoint counts of +940 and −2711, a span of about 3,651 counts. It estimated 925 mm of usable travel and approximately 3.95 counts/mm. These are historical estimates, not the later rail conversion constants.
 
-The excerpt uses a provisional 891 mm rail travel and a 215 mm CAD home offset. These are CAD-planner datums, not confirmed firmware travel limits. It identifies the distal platform pivot as a provisional wrist point, not a calibrated tool centre point (TCP).
+### Phase 3 report — 1 December 2026
 
-## 6. Coordinate and calibration records required
+The Phase 3 report documents analytical FK/IK, a 3×4 translational Jacobian, singularity analysis, a 28,000-sample software workspace survey, a simplified static gravity-torque estimate, and quintic MoveJ/MoveL trajectory analysis.
 
-Maintain explicit records for rail home and direction, rail axis relative to the base, base/shoulder/elbow command conventions, wrist versus gripper TCP, CAD-to-world axes and translation, and units. Keep CAD display offsets separate from actuator command mappings.
+The report's interface and pin-map description differs from Phase 2. It lists a Python Tkinter GUI, an ESP32 web interface, servo GPIOs 5/2/4, encoder GPIOs 32/33, and a home input on GPIO 19. It records manual rail-coordinate entry because the encoder scale was not sufficiently confirmed for absolute positioning in that revision.
 
-## 7. Safety and validation caveats
+Reported numerical checks include a Jacobian finite-difference comparison of 3.4 × 10⁻⁷ and a maximum FK-to-IK round-trip joint error of 8.5 × 10⁻¹⁴. These figures describe software tests from the report, not physical tracking accuracy.
 
-- Software limits are not necessarily mechanical limits.
-- Servo values are commanded setpoints, not measured joint feedback.
-- Encoder feedback applies to the rail axis only.
-- A Wi-Fi STOP is not a hardwired emergency stop.
-- The supplied offline planner excerpt does not establish collision checking.
-- Mathematical reachability does not prove collision-free or safe physical motion.
-- Do not claim accuracy or repeatability without recorded repeated hardware trials.
+## 4. Later firmware source variants
 
-## 8. Source basis
+The project files contain multiple sketches with different limits and rail conversions. The following table is a source comparison, not a statement about which firmware is flashed.
 
-- Robotics Graduation Project – Phase 2 Progress Report, 30 October 2026.
-- Supplied excerpts of kinematics.py, the Tkinter dashboard, and the offline CAD planner.
-- Current firmware, CAD calibration package, and physical test records remain to be committed as canonical sources.
-
-
-## 9. Later source variants — do not merge into the historical report
-
-The Phase 3 report remains the record of the configuration it describes. Later uploaded firmware files show subsequent changes. These are source-level observations, not confirmation of the currently flashed build.
-
-| Source file | Base range | Shoulder range | Elbow range | Startup / rest | Encoder calibration constants |
+| Source snapshot | Base range | Shoulder range | Elbow range | Rest / startup | Rail conversion in source |
 |---|---:|---:|---:|---|---:|
-| `T2_Final_Rail_Aware_FK_IK.ino` | 35–180° | 0–180° | 0–125° | 35/50/60° | 7,537 counts / 850 mm = 8.8671 counts/mm |
+| `T2_Final_Rail_Aware_FK_IK.ino` | 35–180° | 0–180° | 0–125° | 35/50/60° startup | 7,537 counts / 850 mm = 8.8671 counts/mm |
+| `T2_Robotic_Arm_Trajectory_RailFix.ino` | 35–180° | 85–180° | 0–88° | 110/180/30° | 7,131 counts / 850 mm = 8.3894 counts/mm |
 | `T2_Robotic_Arm_ShoulderMin95.ino` | 35–180° | 95–180° | 0–88° | 110/180/30° | 7,131 counts / 850 mm = 8.3894 counts/mm |
 
-The 95°-minimum source also includes the coupled condition that shoulder angles at or above 171° require elbow angles no greater than 30°. Its comments state that the 850 mm travel assumption and counts/mm conversion still require checking against a measured physical full stroke.
+The 95°-minimum variant enforces a coupled clearance condition: when shoulder is at or above 171°, elbow must be no greater than 30°. Its source comments describe the 850 mm travel as an assumption that still requires checking against a measured physical stroke.
 
-The Phase 3 report instead records base 35–180°, shoulder 0–100°, elbow 0–125°, and manual rail-coordinate entry because the encoder scale was not sufficiently confirmed for absolute positioning at that stage. Do not substitute later code constants into the Phase 3 report retrospectively.
+The December project handoff also identified a `T2_Simulation_Motor_Recovery.ino` candidate in a v2 simulation package with the same restrictive shoulder/elbow envelope and rest pose. That candidate is not committed in this repository and is not evidence of the deployed firmware.
 
-### Later source pin map
+## 5. Pin map in the 95°-minimum source
 
-The 95°-minimum sketch assigns L298N direction pins 27/14, encoder A/B 33/25, home switch 22, and PCA9685 I²C SDA/SCL 2/32. It uses PCA channels 0, 2 and 8 for base, elbow and shoulder. This conflicts with the Phase 3 report pin map (servo GPIO5/2/4, encoder GPIO32/33, home GPIO19). Use only after checking the actual hardware harness and deployed sketch.
+The `T2_Robotic_Arm_ShoulderMin95.ino` snapshot assigns:
 
-### Later rail-target command
+| Function | Source value |
+|---|---|
+| PCA9685 I²C SDA / SCL | GPIO 2 / GPIO 32 |
+| Base / elbow / shoulder PCA channels | 0 / 2 / 8 |
+| L298N motor direction inputs | GPIO 27 / GPIO 14 |
+| Encoder A / B | GPIO 33 / GPIO 25 |
+| Home switch | GPIO 22 |
 
-Both inspected later source variants contain a `/goto` handler that:
-- Requires a valid homed state.
-- Checks the requested world coordinate against a configured rail range.
-- Converts millimetres to a signed encoder target.
-- Starts travel toward the target when the count error exceeds a configured tolerance.
-- Uses encoder-count change and a stall timer to stop a stalled move.
+This pin map conflicts with the Phase 2 and Phase 3 report-era maps. Confirm the actual harness and the deployed sketch before using any table here as a wiring instruction.
 
-This is evidence of a source-level control implementation. The conflicting 7,131- and 7,537-count scales, the physical stroke assumption, and the reported incomplete scan/return extension prevent treating it as validated millimetre-accurate positioning.
+## 6. Rail coordinate and calibration discrepancies
 
-### Deployed configuration
+The later rail-aware sketches use a world-coordinate convention:
 
-The current repository does not identify the exact `.ino` file or compiled binary uploaded to the physical ESP32. A filename, source modification date, or existence of an endpoint does not establish which code is running. Until an upload record or explicit hardware confirmation is available, label the deployed firmware and pin map as unconfirmed.
+`d_{world} = 55 	ext{mm} + x_{carriage}`
+
+The 55 mm term is a base-radius/world-coordinate offset. It is not additional physical carriage travel. The later source files assume 850 mm of physical rail travel, giving a world-coordinate range of 55–905 mm.
+
+Their encoder conversions disagree:
+
+- 7,131 counts / 850 mm = **8.3894 counts/mm**.
+- 7,537 counts / 850 mm = **8.8671 counts/mm**.
+- Phase 2's earlier estimate: approximately **3.95 counts/mm** over an estimated 925 mm.
+
+The restrictive 95° source records raw endpoints of −27 counts at home and −7,158 at the far end. It uses A-channel CHANGE decoding, a 16-count target tolerance, and encoder-stall detection. Its far-end protection is an encoder-based software limit; the source notes no far-end physical limit switch.
+
+A constant in firmware is not itself a calibration result. The accepted scale, usable stroke, direction, and repeatability require ruler-referenced measurements in both directions.
+
+## 7. Later rail-target command
+
+The later rail-aware source variants include a `/goto` handler. At source level, it requires a valid homed state, checks the requested world coordinate, converts the target into encoder counts, and monitors target error and encoder activity.
+
+This establishes that target-count positioning was implemented in those source snapshots. It does not establish millimetre accuracy, successful full-stroke travel, or repeated scan/return completion on the submitted hardware.
+
+## 8. Software and coordinate conventions
+
+- Servo values are commanded setpoints; no independent servo potentiometer or encoder feedback is documented.
+- Rail position is encoder-derived only after the controller has established a valid reference.
+- CAD display offsets must remain separate from actuator command mappings.
+- The digital twin's wrist endpoint is not the gripper fingertip TCP.
+- Software limits are not proof of mechanical limits.
+- Mathematical reachability does not prove collision-free or mechanically safe motion.
+
+## 9. Deployed configuration status
+
+The exact firmware file and compiled binary uploaded to the physical ESP32 are not identified in the GitHub archive. The local bridge snapshot expects a file named `yarab.ino`; the existence of other sketches with similar endpoints does not make them interchangeable.
+
+A previous source comparison recorded that the `yarab.ino` copy paired with the simulator did not contain the `REST_*` constants and clearance expression expected by the newer bridge. The sketch itself is not committed here, so that observation cannot be independently rechecked from this repository.
+
+Until the upload record or an explicit hardware confirmation identifies the deployed sketch, treat the live joint limits, pin map, rest pose, and rail calibration as **unconfirmed**.

@@ -1,13 +1,15 @@
 cff-version: 1.2.0
 message: "If you use or refer to this project, please cite it as described below."
 title: "T2 — Rail-Mounted Robotic Arm"
-type: software
+type: misc
 authors:
   - family-names: Sherif
     given-names: Rebal
     affiliation: Cairo University, Faculty of Engineering
 abstract: >-
-  A mechatronics engineering project documenting the modelling, control,
-  development, and verification status of a four-degree-of-freedom
-  rail-mounted robotic arm with a four-bar elbow linkage.
+  Engineering project archive documenting the mechanical design, embedded
+  control, four-bar kinematics, rail positioning, motion analysis, CAD-based
+  digital twin, development history, and validation status of a four-degree-
+  of-freedom rail-mounted robotic arm. This repository is a documentation and
+  physical-evidence archive rather than a complete reproducible software release.
 repository-code: "https://github.com/Rebal-Sherif27/U-arm-robotics-course-project"
