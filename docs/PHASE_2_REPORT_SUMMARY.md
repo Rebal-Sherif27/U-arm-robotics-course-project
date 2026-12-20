@@ -13,7 +13,7 @@ This summary follows the later, revised **10 November 2026** report. The 30 Octo
 
 The project was reported as a three-revolute-joint arm mounted on a motorised linear rail. The rail contributes the fourth positioning DOF. The gripper is an auxiliary actuator and is not included in wrist-position FK/IK.
 
-The arm is adapted from meArm UPV at approximately 2× scale. The elbow servo drives a four-bar linkage; its command angle and the effective forearm orientation are not the same.
+The elbow servo drives a four-bar linkage; its command angle and the effective forearm orientation are not the same. Portfolio clarification: the starting arm geometry used for the physical build was sourced from an existing GrabCAD model. The project work was assembly, fabrication/fit adjustments and rail/system integration, not original mechanical design of the arm.
 
 ## Report-era geometry
 
