@@ -12,7 +12,9 @@ There are four positioning coordinates: rail translation (prismatic), base rotat
 
 ## Engineering work and development stages
 
-The project covered mechanical adaptation and 3D printing, rail and carriage assembly, electrical integration, ESP32 control, DH modelling, four-bar-aware forward/inverse kinematics, workspace reasoning and trajectory development. A browser CAD preview and Python bridge were developed as a separate software layer.
+The project covered mechanical adaptation and 3D printing, rail and carriage assembly, electrical integration, ESP32 control, DH modelling, four-bar-aware forward/inverse kinematics, workspace reasoning and trajectory development.
+
+The software work included a **laptop-hosted Python bridge and WebGL CAD simulator**. It serves the ESP32 dashboard, displays the CAD assembly, previews candidate poses and provides an approve/cancel step before sending commands. See the [laptop simulator guide](LAPTOP_SIMULATOR_GUIDE.md). Its limitations are documented separately: no collision checker, no measured servo-angle feedback and no validated full-stroke scan.
 
 Phase 3 (1 December 2026) documented Jacobian, singularity, torque-estimation and trajectory analysis. Subsequent intermediate bench testing added useful subsystem evidence: PCA9685 communication, limited servo operation, bidirectional rail jogging, encoder decoding, and short-range encoder-based positioning. These tests did not establish repeatable full-stroke scanning; see the [intermediate test log](INTERMEDIATE_TEST_LOG.md).
 
