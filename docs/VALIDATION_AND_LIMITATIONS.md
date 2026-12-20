@@ -4,10 +4,10 @@
 
 | Area | Evidence | Safe interpretation |
 |---|---|---|
-| Mechanical prototype | Prototype photos and build history | The robot was assembled; photos do not establish accuracy, repeatability or payload capacity. |
+| Assembly and integration | Prototype photos, static CAD references and build history | The physical arm used existing GrabCAD-sourced geometry and was assembled/integrated with the rail. The project does not claim original mechanical design; photos do not establish accuracy, repeatability or payload capacity. |
 | Final firmware | Supplied `yarab.ino` source and author's recollection | The author reports it was working one day before submission; no independent flash log is archived. |
 | DH / FK / IK | Phase 2 report and Python source | The mathematical model and solvers were developed; physical positioning accuracy is a separate question. |
-| Simulator / bridge | V14–V23 development snapshots | Preview and bridge were iterated around the working controller; they are not physical test evidence. |
+| Laptop-side simulator / bridge | V23 source package in `simulator/v23` | The Python bridge and browser CAD renderer provide visualisation and control interfaces; demo rail motion is synthetic and the visualiser is not physical test evidence, a physics engine or collision checker. |
 | Rail encoder | Firmware and historical notes | Encoder feedback is available after homing; the assumed 850 mm / 7,537-count scale requires physical measurement. |
 
 ## Final sweep and scanning
