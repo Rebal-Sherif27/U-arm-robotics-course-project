@@ -3,12 +3,12 @@
 Run `python t2_sim.py` with a compatible T2 ESP32 access point reachable at
 192.168.4.1, or use `python t2_sim.py --demo` without connecting to hardware.
 
-The compressed JavaScript, CAD preview mesh and sanitised dashboard reference
-sketch are distributed beside this file. See README.md for version boundaries.
+This distribution includes the browser dashboard HTML and V23 limits as
+standalone data files; it does not include an Arduino sketch to flash.
 """
 import gzip
 import json
-import re
+import math
 import sys
 import threading
 import time
@@ -20,8 +20,10 @@ from urllib.request import urlopen
 from urllib.error import HTTPError
 
 HERE = Path(__file__).resolve().parent
-REFERENCE_FIRMWARE = HERE / "dashboard_reference.ino.gz"
+DASHBOARD_ARCHIVE = HERE / "dashboard.html.gz"
+CONFIG_FILE = HERE / "sim_config.json"
 CAD_ARCHIVE = HERE / "cad_preview.json.gz"
+SIM_JS_ARCHIVE = HERE / "sim.js.gz"
 ROBOT = "http://192.168.4.1"
 DEMO = "--demo" in sys.argv
 ROUTES = {"/status", "/fk", "/ik", "/pose", "/motor", "/goto", "/keepalive"}
@@ -29,8 +31,17 @@ ESP_LOCK = threading.Lock()
 rail = {"mm": 55.0, "target": 55.0, "t": time.monotonic()}
 
 
-def firmware_text():
-    return gzip.decompress(REFERENCE_FIRMWARE.read_bytes()).decode("utf-8")
+def load_config():
+    try:
+        config = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Could not load simulator settings: {exc}") from exc
+    if not all(k in config for k in ("limits", "start", "clearance")):
+        raise RuntimeError("sim_config.json is missing required settings")
+    return config
+
+
+CONFIG = load_config()
 
 
 def demo_status():
@@ -39,7 +50,7 @@ def demo_status():
     step = 100 * (now - rail["t"])
     rail["t"] = now
     rail["mm"] += max(-step, min(step, rail["target"] - rail["mm"]))
-    moving = rail["mm"] != rail["target"]
+    moving = abs(rail["mm"] - rail["target"]) > 1e-3
     return {
         "count": 0,
         "homed": True,
@@ -57,7 +68,7 @@ def demo_command(path, query):
         if not values:
             raise ValueError("missing mm")
         target = float(values[0])
-        if not (target == target and abs(target) != float("inf")):
+        if not math.isfinite(target):
             raise ValueError("invalid rail target")
         rail["target"] = max(0.0, min(905.0, target))
     elif path == "/motor":
@@ -67,43 +78,16 @@ def demo_command(path, query):
 
 
 def page():
-    firmware = firmware_text()
-    match = re.search(r'R"HTML\((.*?)\)HTML"', firmware, re.S)
-    if not match:
-        raise RuntimeError("Could not find the embedded dashboard HTML in dashboard_reference.ino")
-    html = match.group(1)
-    limits = {}
-    for key, prefix in (("b", "BASE"), ("s", "SHOULDER"), ("e", "ELBOW")):
-        lower = re.search(rf"\bconst\s+int\s+{prefix}_MIN\s*=\s*(-?\d+)", firmware)
-        upper = re.search(rf"\bconst\s+int\s+{prefix}_MAX\s*=\s*(-?\d+)", firmware)
-        if not lower or not upper:
-            raise RuntimeError(f"Could not read {prefix} command limits from dashboard_reference.ino")
-        limits[key] = [int(lower.group(1)), int(upper.group(1))]
-
-    starts = {}
-    for key, name in (("b", "BASE"), ("s", "SHOULDER"), ("e", "ELBOW")):
-        start = re.search(rf"\bconst\s+double\s+REST_{name}_DEG\s*=\s*([\d.]+)", firmware)
-        if not start:
-            raise RuntimeError(f"Could not read REST_{name}_DEG from dashboard_reference.ino")
-        starts[key] = float(start.group(1))
-
-    clearance_match = re.search(
-        r"shoulderDeg\s*>=\s*([\d.]+)\s*&&\s*elbowDeg\s*>\s*([\d.]+)", firmware
+    try:
+        html = gzip.decompress(DASHBOARD_ARCHIVE.read_bytes()).decode("utf-8")
+    except (OSError, EOFError, UnicodeDecodeError) as exc:
+        raise RuntimeError(f"Could not read compressed dashboard HTML: {exc}") from exc
+    settings = (
+        "<script>window.T2_LIMITS = " + json.dumps(CONFIG["limits"]) + ";\n"
+        + "window.T2_START = " + json.dumps(CONFIG["start"]) + ";\n"
+        + "window.T2_CLEARANCE = " + json.dumps(CONFIG["clearance"]) + ";</script>\n"
     )
-    clearance = (
-        {
-            "shoulder_at_or_above": float(clearance_match.group(1)),
-            "elbow_max": float(clearance_match.group(2)),
-        }
-        if clearance_match
-        else None
-    )
-    config = (
-        "<script>window.T2_LIMITS = " + json.dumps(limits) + ";\n"
-        + "window.T2_START = " + json.dumps(starts) + ";\n"
-        + "window.T2_CLEARANCE = " + json.dumps(clearance) + ";</script>\n"
-    )
-    return html.replace("</body>", config + '<script src="/sim.js"></script>\n</body>')
+    return html.replace("</body>", settings + '<script src="/sim.js"></script>\n</body>')
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -124,13 +108,14 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             try:
                 return self.reply(200, page(), "text/html")
-            except (OSError, RuntimeError, EOFError) as exc:
-                return self.reply(500, f"Could not load simulator page: {exc}")
+            except RuntimeError as exc:
+                return self.reply(500, str(exc))
         if url.path == "/sim.js":
             try:
-                return self.reply(200, gzip.decompress((HERE / "sim.js.gz").read_bytes()), "application/javascript")
+                js = gzip.decompress(SIM_JS_ARCHIVE.read_bytes())
             except (OSError, EOFError) as exc:
                 return self.reply(500, f"Could not load simulator JavaScript: {exc}")
+            return self.reply(200, js, "application/javascript")
         if url.path == "/cad.json":
             try:
                 cad = gzip.decompress(CAD_ARCHIVE.read_bytes())
@@ -150,40 +135,33 @@ class Handler(BaseHTTPRequestHandler):
         forward_path = self.path
         if url.path == "/pose":
             try:
-                firmware = firmware_text()
-                limits = {}
                 query = parse_qs(url.query)
-                for key, prefix in (("b", "BASE"), ("s", "SHOULDER"), ("e", "ELBOW")):
-                    lower_match = re.search(rf"\bconst\s+int\s+{prefix}_MIN\s*=\s*(-?\d+)", firmware)
-                    upper_match = re.search(rf"\bconst\s+int\s+{prefix}_MAX\s*=\s*(-?\d+)", firmware)
-                    if not lower_match or not upper_match:
-                        raise ValueError(f"missing {prefix} limit in reference sketch")
-                    lower = int(lower_match.group(1))
-                    upper = int(upper_match.group(1))
-                    values = query.get(key)
-                    if not values:
+                values = {}
+                for key in ("b", "s", "e"):
+                    raw = query.get(key)
+                    if not raw:
                         raise ValueError(f"missing {key}")
-                    value = float(values[0])
-                    if not (value == value and abs(value) != float("inf")):
-                        raise ValueError(f"invalid {key}={values[0]}")
+                    value = float(raw[0])
+                    if not math.isfinite(value):
+                        raise ValueError(f"invalid {key}={raw[0]}")
                     rounded = int(round(value))
-                    if abs(value - rounded) > 1e-6 or value < lower or value > upper:
+                    lower, upper = CONFIG["limits"][key]
+                    if abs(value - rounded) > 1e-6 or not lower <= value <= upper:
                         return self.reply(422, f"Joint {key}={value:g} outside V23 reference range {lower}..{upper}")
-                    limits[key] = rounded
-
-                clearance = re.search(
-                    r"shoulderDeg\s*>=\s*([\d.]+)\s*&&\s*elbowDeg\s*>\s*([\d.]+)", firmware
-                )
-                if clearance and limits["s"] >= float(clearance.group(1)) and limits["e"] > float(clearance.group(2)):
+                    values[key] = rounded
+                clearance = CONFIG.get("clearance")
+                if clearance and values["s"] >= clearance["shoulder_at_or_above"] and values["e"] > clearance["elbow_max"]:
                     return self.reply(
                         422,
-                        f"Pose violates V23 reference clearance rule: shoulder >= {clearance.group(1)} requires elbow <= {clearance.group(2)}",
+                        "Pose violates V23 reference clearance rule: "
+                        f"shoulder >= {clearance['shoulder_at_or_above']} requires elbow <= {clearance['elbow_max']}",
                     )
-                forward_path = "/pose?" + urlencode(limits)
-                print(f"POSE FORWARD {forward_path} (V23 reference limits + clearance validated)", flush=True)
-            except (AttributeError, TypeError, ValueError) as exc:
+                forward_path = "/pose?" + urlencode(values)
+            except (TypeError, ValueError, KeyError) as exc:
                 return self.reply(400, f"Invalid joint command: {exc}")
 
+        # The ESP32 web server handles one request at a time. Keep STOP and
+        # watchdog keepalive requests out of the ordinary request queue.
         quick = (url.path == "/keepalive") or (url.path == "/motor" and "dir=stop" in url.query)
         if not quick:
             ESP_LOCK.acquire()
@@ -212,8 +190,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    required = [REFERENCE_FIRMWARE, CAD_ARCHIVE, HERE / "sim.js.gz"]
-    missing = [p.name for p in required if not p.is_file()]
+    required = [DASHBOARD_ARCHIVE, CONFIG_FILE, CAD_ARCHIVE, SIM_JS_ARCHIVE]
+    missing = [path.name for path in required if not path.is_file()]
     if missing:
         raise SystemExit("Missing simulator files: " + ", ".join(missing))
     server = ThreadingHTTPServer(("127.0.0.1", 8000), Handler)
