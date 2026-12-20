@@ -2,7 +2,7 @@
 
 **Robotics Engineering (MDPS 423) · Cairo University, Faculty of Engineering · Fall 2026**
 
-T2 is a four-DOF positioning manipulator: a three-joint arm mounted on a motorised linear rail. The elbow servo drives a four-bar linkage; the gripper is a separate auxiliary actuator and is not a fifth positioning DOF. The arm adapts a meArm-UPV-style mechanism at approximately 2× scale.
+T2 is a four-coordinate positioning system: a three-joint arm mounted on a motorised linear rail, with a four-bar elbow linkage. The gripper is a separate auxiliary actuator, not a fifth positioning DOF. The arm geometry came from an existing GrabCAD model; the project focused on assembly and rail integration rather than original mechanical design.
 
 ## Physical prototype
 
@@ -12,11 +12,17 @@ T2 is a four-DOF positioning manipulator: a three-joint arm mounted on a motoris
 
 ![Rail-axis perspective](media/physical-prototype/03_rail_axis_perspective.jpg)
 
-## Design and build evidence
+## Assembly and build evidence
 
-The [photo gallery](docs/PHOTO_GALLERY.md) now includes selected early design references, CAD context, assembly-stage evidence, wiring and enclosure photographs. Reference images are explicitly distinguished from the as-built prototype.
+The [photo gallery](docs/PHOTO_GALLERY.md) distinguishes the initial concept and supplied CAD references from the actual assembly, prototype, wiring and electronics evidence.
 
 ![Early physical assembly](media/development/01_early_physical_assembly.webp)
+
+## Laptop-side simulator
+
+The V23 laptop-side CAD simulator and ESP32 dashboard bridge are included in [`simulator/v23`](simulator/v23/README.md). Run `python simulator/v23/t2_sim.py --demo` to preview the interface without connecting to the robot. The image below is a CAD visualisation export from the V23 mesh and transforms, not evidence of physical motion.
+
+![T2 V23 laptop-side CAD visualisation](media/simulator/t2_v23_cad_visualisation.jpg)
 
 ## Competition showcase
 
@@ -26,15 +32,15 @@ T2 was presented at the Intelligent Industrial Robotics Competition at Cairo Uni
 
 | Guide | Purpose |
 |---|---|
-| [Project overview](docs/PROJECT_OVERVIEW.md) | Course scope, mechanism, development and authorship |
+| [Project overview](docs/PROJECT_OVERVIEW.md) | Course scope, mechanism, assembly and authorship |
 | [Build and electronics](docs/BUILD_AND_ELECTRONICS_GUIDE.md) | Assembly, wiring, failed parts, materials and safety |
 | [Intermediate test log](docs/INTERMEDIATE_TEST_LOG.md) | Bench tests between Phase 3 and final submission |
-| [Firmware and simulator](docs/FIRMWARE_AND_SIMULATOR.md) | Final firmware baseline and simulator history |
-| [Development history](docs/DEVELOPMENT_HISTORY.md) | Mechanical, electrical and software development |
+| [Firmware and simulator](docs/FIRMWARE_AND_SIMULATOR.md) | Final firmware baseline and laptop-side simulator source |
+| [Development history](docs/DEVELOPMENT_HISTORY.md) | Assembly, electrical integration and software development |
 | [Validation and limitations](docs/VALIDATION_AND_LIMITATIONS.md) | What worked, what did not, and what is not claimed |
 | [Phase 2 report summary](docs/PHASE_2_REPORT_SUMMARY.md) | Report revisions and earlier technical configuration |
 | [Phase 3 report summary](docs/PHASE_3_REPORT_SUMMARY.md) | Kinematics, Jacobian and trajectory analysis |
-| [Photo gallery](docs/PHOTO_GALLERY.md) | Curated design references, development and electronics photos |
+| [Photo gallery](docs/PHOTO_GALLERY.md) | Prototype, assembly, electronics and simulator visuals |
 | [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) · [References](docs/REFERENCES.md) | People, peer contributions and external resources |
 
 ## Phase reports
