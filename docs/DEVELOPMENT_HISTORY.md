@@ -42,7 +42,7 @@ Subsequent bench tests established limited PCA9685 and servo function, L298N dir
 
 ## 6. Laptop-side simulator and dashboard iterations
 
-V14–V23 were laptop-side simulator, browser-dashboard and Python-bridge iterations around the physical firmware baseline. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, FK/IK interaction, request handling and rail keep-alive/sweep behaviour. The V23 source is archived in [simulator/v23](../simulator/v23/README.md), including the Python bridge, browser renderer, decimated CAD mesh and a sanitised dashboard-reference sketch. These versions are not a record of repeated physical firmware rewrites.
+V14–V23 were laptop-side simulator, browser-dashboard and Python-bridge iterations around the physical firmware baseline. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, FK/IK interaction, request handling and rail keep-alive/sweep behaviour. The V23 source is archived in [simulator/v23](../simulator/v23/README.md), including the Python bridge, browser renderer, decimated CAD mesh and extracted dashboard HTML plus reference limits/settings. These versions are not a record of repeated physical firmware rewrites.
 
 The V23 CAD visualisation animates commanded setpoints and displays encoder-reported rail position; it does not measure servo joint positions or perform collision detection. Its demo mode uses synthetic rail motion, not the physical motor.
 
