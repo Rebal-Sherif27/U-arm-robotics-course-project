@@ -2,43 +2,50 @@
 
 ## What is included
 
-The final project archive contains a laptop-side simulator/dashboard package, not just a static browser preview. The V23 package is now archived in [`simulation/laptop-v23/`](../simulation/laptop-v23/):
+The V23 package in [`simulation/laptop-v23/`](../simulation/laptop-v23/) is a laptop-side dashboard, visualizer and optional ESP32 bridge:
 
-- `t2_sim.py` runs a Python localhost server and, in robot mode, bridges browser requests to the ESP32 web API.
-- `sim.js.gz` adds the WebGL CAD renderer, animated pose preview, and approve/cancel interaction to the dashboard.
-- `cad_preview.json.gz` contains a lightweight, decimated display mesh of the supplied CAD assembly. It is served locally as `/cad.json`.
-- `dashboard_reference.ino.gz` supplies the matching embedded dashboard HTML and V23 joint-limit/clearance constants used by the bridge. Its Wi-Fi password is replaced with a placeholder.
+- `t2_sim.py` runs the Python localhost server. In robot mode, it forwards browser requests to the ESP32 web API and applies the V23 reference sketch's joint command limits and shoulder/elbow clearance rule.
+- `sim.js.gz` contains the browser-side WebGL CAD renderer, interactive joint/rail visualization and pose preview / approve-cancel interface.
+- `cad_preview.json.gz` contains a lightweight, decimated display mesh of the supplied CAD assembly, served locally as `/cad.json`.
+- `dashboard_reference.ino.gz` supplies the matching dashboard HTML and V23 joint-limit/clearance constants used by the bridge. Its Wi-Fi password is replaced with a placeholder.
 
-The browser model previews rail and joint movement before a pose is approved. After a command, the model follows the command state and available rail encoder status.
+## What the preview is for
 
-## Requirements
+The preview is a deliberate **pre-command review stage**, not merely an animation after the robot moves. When a candidate pose is prepared, the browser displays the proposed configuration before the command is sent. The visual “shadow” or ghost of the movement makes the candidate pose distinguishable from the current configuration, so the operator can inspect the direction and shape of the intended movement.
 
-- Python 3 (standard library only; no third-party Python package is required by the bridge).
-- A modern browser with WebGL support.
-- For robot mode, a compatible ESP32 web API reachable at `192.168.4.1`.
+The approve/cancel decision is the command gate:
 
-## Offline demo mode
+- **Approve:** submit the candidate pose through the bridge to the compatible ESP32 API.
+- **Cancel:** discard the pending candidate rather than sending that pose command.
 
-From the `simulation/laptop-v23` folder:
+This creates a human-in-the-loop workflow: prepare a target, inspect the preview, then decide whether it should be sent. It reduces accidental command submission, but it does not guarantee a safe path or mechanically feasible movement.
+
+After a command, the display can animate the commanded joint setpoints and show rail position from encoder status after homing. The servo animation uses an assumed visual rate; the archived system does not independently measure the actual servo joint angles.
+
+## Run offline without the robot
+
+Requires Python 3 and a modern browser with WebGL support. The bridge uses the Python standard library; no third-party Python package is needed to run the application.
+
+From the `simulation/laptop-v23` directory:
 
 ```bash
 python t2_sim.py --demo
 ```
 
-The bridge opens `http://localhost:8000`. Demo mode runs without the robot and simulates rail motion at an arbitrary 100 mm/s. This speed is a UI demonstration value, not a measurement of the physical drive.
+Open `http://localhost:8000` if it does not open automatically. Demo mode runs without the ESP32 and simulates rail movement at an arbitrary 100 mm/s. This value exists for interface demonstration and is not a measurement of the physical drive.
 
-## Robot-connected mode
+## Run with a compatible robot
 
-1. Confirm the robot is mechanically clear and supervised, with a physical means of removing motor power available.
-2. Connect the laptop to the ESP32 access point used by the compatible V23 controller (`RobotArm`, at `192.168.4.1`).
+1. Confirm the mechanism is clear, supervised and has a physical means of removing motor power.
+2. Connect the laptop to the ESP32 access point used by the compatible V23 controller (`RobotArm`, reachable at `192.168.4.1`).
 3. Run:
 
 ```bash
 python t2_sim.py
 ```
 
-4. Open `http://localhost:8000` if it does not open automatically.
-5. Review the pose preview and use the approve/cancel controls before allowing a pose command.
+4. Open `http://localhost:8000` if the browser does not open automatically.
+5. Prepare a candidate pose, inspect its preview and use **Approve** or **Cancel** before normal command submission.
 
 The server binds to `127.0.0.1`, so the interface is intended to be used from the same laptop. The bridge serializes ordinary ESP32 requests and gives stop/keepalive requests a faster path because the ESP32 web server handles one request at a time.
 
@@ -48,16 +55,16 @@ The server binds to `127.0.0.1`, so the interface is intended to be used from th
 
 ## Limitations and safety
 
-- The CAD preview is a visualization and operator aid, not a validated digital twin or collision checker. It does not detect collisions or prove a pose is mechanically safe.
-- The model animates servo movement from commanded setpoints using an assumed animation rate. Actual servo joint angles are not measured by the archived system.
+- The CAD preview is an operator visualization, not a validated digital twin or collision checker. It does not detect collisions or prove that a pose or path is mechanically safe.
+- The movement shadow is a visual indication of the proposed pose; it is not a swept-volume calculation, obstacle map or physical clearance measurement.
+- Servo animation follows commanded setpoints at an assumed rate; actual servo joint angles are not measured by the archived system.
 - Rail position is displayed from encoder status after homing, but the rail conversion and full physical stroke still require ruler-referenced calibration.
 - The gripper-tip TCP is not part of the archived wrist-point kinematic model.
-- The offline demo's rail movement is synthetic and provides no physical validation.
-- A URL `?direct` mode bypasses the approval preview; it is not recommended for normal operation.
-- The Wi-Fi STOP command is not a hardwired emergency stop. Keep the robot supervised and stop/remove motor power if it binds, stalls, overheats or behaves unexpectedly.
-- This package does not provide the unfinished camera/vision feature, autonomous object detection or validated full-stroke scanning.
-## Capturing screenshots and a walkthrough
+- Offline demo rail movement is synthetic and provides no physical validation.
+- A URL `?direct` mode bypasses the normal approval preview; it is not recommended.
+- The Wi-Fi STOP command is not a hardwired emergency stop. Keep the robot supervised and remove motor power if it binds, stalls, overheats or behaves unexpectedly.
+- The camera/vision feature, autonomous object detection and validated full-stroke scanning were not completed.
 
-The repository includes an automated capture script at `tools/capture_simulator_media.py`. It starts the simulator in `--demo` mode, captures the browser interface and an offline rail-motion sequence, and writes the outputs to `media/simulator/`.
+## Screenshots and walkthrough
 
-See [Simulator visual evidence](SIMULATOR_DEMO_MEDIA.md) for the local command and the interpretation limits of the generated media. **The capture uses synthetic demo motion and does not connect to the physical ESP32.**
+The [photo gallery](PHOTO_GALLERY.md) shows distinct screenshots of the overall dashboard, pending target pose and confirmation controls. The reproducible capture workflow is described in [Simulator visual evidence](SIMULATOR_DEMO_MEDIA.md).
