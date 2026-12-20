@@ -1,6 +1,13 @@
 # Phase 2 report summary
 
-**Source:** T2 Phase 2 Technical Progress Report, reporting date 10 November 2026, Robotics Engineering, Cairo University.
+## Which Phase 2 report is this?
+
+Two report versions are present in the supplied project files:
+
+- The earlier **Phase_2_Progress_Report — Robotic Arm on a Linear Rail** is dated **30 October 2026**.
+- The revised **T2_Phase_2_Technical_Progress_Report_Rebal_Sherif** is dated **10 November 2026**.
+
+This summary follows the later, revised **10 November 2026** report. The 30 October document is an earlier report snapshot, not a date error to be silently overwritten.
 
 ## Scope and configuration
 
@@ -26,9 +33,9 @@ The reported Cartesian endpoint is the wrist, not the gripper fingertip TCP.
 
 ## Phase 2 controller snapshot
 
-The report describes direct ESP32 servo PWM, an L298N rail driver, encoder feedback and a home switch.
+The revised 10 November report describes direct ESP32 servo PWM, an L298N rail driver, encoder feedback and a home switch.
 
-| Function | Report-era assignment |
+| Function | Revised Phase 2 report assignment |
 |---|---|
 | Base / shoulder / elbow servo signals | GPIO 5 / 2 / 4 |
 | Rail motor direction | GPIO 27 / 14 |
@@ -40,7 +47,7 @@ The report describes direct ESP32 servo PWM, an L298N rail driver, encoder feedb
 
 The report says the earlier PCA9685 approach was abandoned during initial testing because I²C communication could not be established reliably. It describes an XL4016-regulated external servo supply and a common signal ground.
 
-These are historical Phase 2 values, not the final firmware pin map. The later `yarab.ino` source uses a PCA9685, a different encoder/home mapping and wider shoulder limits. Do not wire hardware by combining values from different revisions.
+These are historical Phase 2 values, not the final firmware pin map. The later `yarab.ino` source uses a PCA9685, a different encoder/home mapping and wider shoulder limits. Do not combine settings from different revisions.
 
 ## Software and validation
 
@@ -48,8 +55,6 @@ The report identifies three cooperating pieces: `kinematics.py` (four-bar FK and
 
 The rail coordinate was entered manually in FK/IK. The report explicitly says the encoder counts-per-millimetre and usable travel were not confirmed sufficiently for closed-loop absolute rail positioning. It also says there was no confirmed far-end limit switch.
 
-The report treats physical validation as remaining work: check homing direction and servo ranges, run FK-to-IK round trips, measure encoder counts per millimetre with a ruler, confirm usable rail endpoints, and measure the gripper-tip offset.
-
 ## Privacy note
 
-The student ID and former shared Wi-Fi password from the original report are intentionally not repeated here.
+The student ID and former shared Wi-Fi password from the original report are intentionally not repeated in this summary.
