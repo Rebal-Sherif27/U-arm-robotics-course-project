@@ -1,7 +1,7 @@
 # Acknowledgements
 
-I would like to express my sincere appreciation to **Assist. Prof. Hossam H. Ammar** and **Eng. Ahmed Emad Elbahrawi** for their academic guidance and support throughout the project.
+Thank you to **Ali Mahmoud** and **Nour Tamer** for their collaboration and support during the project.
 
-I am also grateful to the colleagues and contributors who provided technical discussions, practical assistance, design feedback, and troubleshooting support during the development of T2. Their contributions helped shape both the project and the engineering experience behind it.
+Special thanks to **Basant (Passant) Yasser Mohamed** and her Team 15 colleagues — **Loujayna Hicham Mohamed, Mariam Ehab Noby and Malak Hany Youssry** — for their work and assistance on URDF / robot-description modelling.
 
-This acknowledgement recognizes guidance and support without overstating individual responsibilities or assigning contributions that are not documented.
+Thank you also to **Assist. Prof. Hossam H. Ammar** and **Eng. Ahmed Emad Elbahrawi** for their guidance, and to the peers who shared technical advice and design references. A peer-provided robot model was used as a reference during the digital-model work; the original authorship remains with its creator.
