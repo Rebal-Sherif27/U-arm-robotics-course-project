@@ -7,7 +7,8 @@ concurrency:
 on:
   push:
     branches:
-      - docs/simulator-demo-media-and-portfolio-polish
+      - main
+      - docs/review-simulator-gallery-preview
     paths:
       - ".github/workflows/capture-simulator-demo.yml"
       - "tools/capture_simulator_media.py"
@@ -47,14 +48,6 @@ jobs:
       - name: Capture V23 simulator screenshots and walkthrough
         working-directory: source
         run: python tools/capture_simulator_media.py
-
-      - name: Upload generated media to the project branch
-        working-directory: source
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }}
-        run: python tools/upload_simulator_media.py
 
       - name: Upload simulator media as a workflow artifact
         uses: actions/upload-artifact@v4
