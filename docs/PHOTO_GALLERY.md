@@ -1,61 +1,65 @@
 # Photo gallery
 
-This gallery separates the final physical prototype from earlier design references and development evidence. Reference images are not presented as photographs of the finished robot.
+The gallery is organised by evidence type. Each physical or reference asset appears once here; the README uses only a small selection. Reference material is labelled separately from photographs of the actual build.
 
 ## Final physical prototype
 
-These are the three committed photographs of the assembled T2 prototype.
-
-![Full rail assembly](../media/physical-prototype/01_full_rail_assembly.jpg)
-
-![Arm and four-bar linkage](../media/physical-prototype/02_arm_and_four_bar_detail.jpg)
-
-![Rail-axis perspective](../media/physical-prototype/03_rail_axis_perspective.jpg)
+| Image | What it documents |
+|---|---|
+| ![Complete rail-mounted prototype](../media/physical-prototype/01_full_rail_assembly.jpg) | Complete assembled rail-mounted robot. |
+| ![Arm and four-bar linkage](../media/physical-prototype/02_arm_and_four_bar_detail.jpg) | Arm joints and coupled four-bar elbow mechanism. |
+| ![Rail-axis perspective](../media/physical-prototype/03_rail_axis_perspective.jpg) | Perspective of the rail axis and carriage. |
 
 ## Initial design references
 
-The first image is an AI-generated concept illustration supplied during the project. It records the initial idea and is not an as-built drawing.
+![AI-generated concept board](../media/design-references/01_ai_concept_board.webp)
 
-![AI-generated initial concept reference](../media/design-references/01_ai_concept_board.webp)
+*AI-generated concept illustration supplied during early concept development; not an as-built design.*
 
-The following image is the supplied CAD assembly reference. It is static geometry and was not supplied with motion mates/constraints; it should not be interpreted as a validated articulated simulation.
+![Supplied CAD assembly reference](../media/design-references/02_supplied_static_cad_assembly.webp)
 
-![Supplied static CAD assembly](../media/design-references/02_supplied_static_cad_assembly.webp)
+*Static sourced CAD assembly reference. It was not supplied with motion mates/constraints and is not a validated articulated simulation.*
 
 ## Development and assembly
 
-This photograph records an early physical assembly stage, before the final presentation state shown above.
-
 ![Early physical assembly](../media/development/01_early_physical_assembly.webp)
+
+*Early assembly stage, before the final presentation configuration shown above.*
 
 ## Electronics and wiring
 
-The ESP32 pinout card was used as a physical wiring reference. The final firmware pin assignments documented in the build guide remain the source of truth.
+![ESP32 pinout reference](../media/electronics/01_esp32_pinout_reference_card.webp)
 
-![ESP32 pinout reference card](../media/electronics/01_esp32_pinout_reference_card.webp)
+*Pinout reference card used during wiring; final firmware source and build guide take precedence.*
 
-The enclosure photograph shows the control electronics gathered into the project box. It is build documentation, not a claim that every pictured subsystem was fully commissioned together in the final demonstration.
+![Control enclosure](../media/electronics/02_control_enclosure.webp)
 
-![Control enclosure layout](../media/electronics/02_control_enclosure.webp)
+*Control electronics gathered into the project enclosure during development; not proof that every pictured subsystem was commissioned together.*
 
-The perfboard close-up records the wiring and soldered interconnections during development.
+![Perfboard wiring](../media/electronics/03_perfboard_wiring_closeup.webp)
 
-![Perfboard wiring close-up](../media/electronics/03_perfboard_wiring_closeup.webp)
+*Close-up of the perfboard wiring and soldered interconnections.*
 
 ## Component reference
 
-The limit-switch contact illustration is a generic wiring reference, not a photograph of the installed switch or proof of a separate far-end limit switch.
-
 ![Generic limit-switch contact reference](../media/component-references/01_limit_switch_contact_reference.webp)
 
-## Laptop-side simulator evidence
+*Generic COM/NO/NC contact-state illustration, not a photograph of the installed switch or evidence of a second end switch.*
 
-The following captures come from the checked-in V23 application running in **offline demo mode**. The rail movement in these captures is synthetic interface demonstration, not physical motor evidence.
+## Laptop-side simulator — separate interaction states
 
-![V23 laptop simulator dashboard](../media/simulator/01_v23_dashboard_overview.png)
+The three screenshots below are intended to show **different moments** in the interface rather than repeating the same dashboard view:
 
-![V23 offline rail-motion demonstration](../media/simulator/02_v23_offline_rail_motion.png)
+1. **Dashboard overview:** application layout, robot visualization and status area.
+2. **Pending pose preview:** candidate movement is displayed before the command is sent; the ghost/shadow overlay distinguishes the proposed configuration from the current pose.
+3. **Confirmation controls:** the operator can approve the pending pose or cancel it before command submission.
 
-[Watch the V23 simulator walkthrough](../media/simulator/t2_v23_simulator_walkthrough.webm)
+![V23 dashboard overview](../media/simulator/01_v23_dashboard_overview.png)
 
-Capture procedure: [Simulator visual evidence](SIMULATOR_DEMO_MEDIA.md).
+![V23 pending pose preview with movement ghost](../media/simulator/02_v23_pending_pose_preview.png)
+
+![V23 approve/cancel confirmation state](../media/simulator/03_v23_confirmation_controls.png)
+
+[Watch the complete simulator walkthrough](../media/simulator/t2_v23_simulator_walkthrough.webm)
+
+**Evidence boundary:** screenshots and video are captured in offline `--demo` mode. The demo does not connect to the ESP32 or move the physical robot. These images establish the software UI and its preview/confirmation workflow only. For the capture procedure and technical notes, see [Simulator visual evidence](SIMULATOR_DEMO_MEDIA.md).
