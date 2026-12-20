@@ -8,6 +8,6 @@ Thank you to **Ali Mahmoud** and **Nour Tamer** for their collaboration and supp
 
 Special thanks to **Basant Yasser Mohamed** and her Team 15 colleagues — **Loujayna Hicham Mohamed, Mariam Ehab Noby and Malak Hany Youssry** — for their earlier URDF / robot-description modelling work and support. That contribution is acknowledged as an earlier peer reference; **the final URDF prepared for the project's final submission was completed by Rebal Sherif**.
 
-Thank you also to **Assist. Prof. Hossam H. Ammar** and **Eng. Ahmed Emad Elbahrawi** for their guidance, and to the peers who shared technical advice, mechanical references and digital models.
+Thank you also to **Assist. Prof. Hossam H. Ammar** and **Eng. Ahmed Emad ElBahrawi** for their guidance, and to the peers who shared technical advice, mechanical references and digital models.
 
 The earlier exploded-view model and the linked interactive Claude artifact are acknowledged as peer-shared references in [References](REFERENCES.md). Their individual creators were not identified in the project record, so no names are guessed or assigned.
