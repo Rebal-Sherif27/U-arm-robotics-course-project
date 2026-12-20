@@ -96,7 +96,7 @@ def main() -> int:
                 record_video_size={"width": 1440, "height": 900},
             )
             page = context.new_page()
-            page.goto(BASE_URL, wait_until="networkidle", timeout=45000)
+            page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_selector("canvas", timeout=30000)
             page.wait_for_timeout(1800)
 
