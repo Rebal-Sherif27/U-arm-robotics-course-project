@@ -12,6 +12,12 @@ T2 is a four-DOF positioning manipulator: a three-joint arm mounted on a motoris
 
 ![Rail-axis perspective](media/physical-prototype/03_rail_axis_perspective.jpg)
 
+## Design and build evidence
+
+The [photo gallery](docs/PHOTO_GALLERY.md) now includes selected early design references, CAD context, assembly-stage evidence, wiring and enclosure photographs. Reference images are explicitly distinguished from the as-built prototype.
+
+![Early physical assembly](media/development/01_early_physical_assembly.webp)
+
 ## Project documentation
 
 | Guide | Purpose |
@@ -24,7 +30,7 @@ T2 is a four-DOF positioning manipulator: a three-joint arm mounted on a motoris
 | [Validation and limitations](docs/VALIDATION_AND_LIMITATIONS.md) | What worked, what did not, and what is not claimed |
 | [Phase 2 report summary](docs/PHASE_2_REPORT_SUMMARY.md) | Report revisions and earlier technical configuration |
 | [Phase 3 report summary](docs/PHASE_3_REPORT_SUMMARY.md) | Kinematics, Jacobian and trajectory analysis |
-| [Photo gallery](docs/PHOTO_GALLERY.md) | Physical prototype views currently committed to the repository |
+| [Photo gallery](docs/PHOTO_GALLERY.md) | Curated design references, development and electronics photos |
 | [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) · [References](docs/REFERENCES.md) | People, peer contributions and external resources |
 
 ## Phase reports
