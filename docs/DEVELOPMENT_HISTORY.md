@@ -4,17 +4,17 @@ This summary consolidates the Phase 2 and Phase 3 report versions, supplied firm
 
 ## 1. Initial concept and rail exploration
 
-The project adapted a meArm-UPV-style arm at approximately 2× scale and mounted it on a motorised linear rail. The following AI-generated illustration was supplied as an initial concept reference; it is not an as-built design.
+The project used existing arm geometry sourced from a GrabCAD model and assembled it with a motorised linear rail. The original arm mechanism was not designed from scratch for this project; the main mechanical work was assembly, fit/adjustment and rail integration. The following AI-generated illustration was supplied as an initial concept reference; it is not an as-built design.
 
 ![AI-generated initial concept reference](../media/design-references/01_ai_concept_board.webp)
 
-A supplied CAD assembly was also used as a geometry reference. It is a static assembly without motion mates/constraints, so it should not be represented as a motion-ready or kinematically validated model.
+A supplied CAD assembly was also used as a geometry reference. It is static geometry without motion mates/constraints and should not be represented as a motion-ready or kinematically validated model.
 
 ![Supplied static CAD assembly reference](../media/design-references/02_supplied_static_cad_assembly.webp)
 
-## 2. CAD, printing and assembly
+## 2. CAD assembly, fabrication and physical integration
 
-The arm was modelled in CAD, then fabricated and assembled with the rail carriage. This photo records an early physical assembly stage; the final prototype views are in the [photo gallery](PHOTO_GALLERY.md).
+The existing CAD geometry was used as the assembly starting point, then prepared for fabrication and assembled with the rail carriage. This project should be described as assembly and integration work, not original mechanical design. The photograph records an early physical assembly stage; the final prototype views are in the [photo gallery](PHOTO_GALLERY.md).
 
 ![Early physical assembly](../media/development/01_early_physical_assembly.webp)
 
@@ -32,7 +32,7 @@ One ESP32 board was damaged after a suspected power/ground wiring error near the
 
 ## 4. Kinematics and stable firmware
 
-The author derived the DH model and developed four-bar-aware FK/IK and trajectory logic. The author identifies `yarab.ino` as working one day before submission. Once it worked, the firmware was deliberately left stable.
+The author developed the DH model and four-bar-aware FK/IK and trajectory logic. The author identifies `yarab.ino` as working one day before submission. Once it worked, the firmware was deliberately left stable.
 
 ## 5. Phase 3 and intermediate testing
 
@@ -40,9 +40,11 @@ The Phase 3 report (1 December 2026) presented Jacobian, singularity, workspace,
 
 Subsequent bench tests established limited PCA9685 and servo function, L298N direction control, signed encoder acquisition, short rail jogs and short-range closed-loop positioning. A later upload/startup incident caused unexpected rail motion and invalidated the temporary encoder reference; the cause was not conclusively established. Full-stroke scanning was therefore not accepted as passed. See the [intermediate test log](INTERMEDIATE_TEST_LOG.md).
 
-## 6. Simulator and preview iterations
+## 6. Laptop-side simulator and dashboard iterations
 
-V14–V23 were predominantly simulator, browser-preview and Python-bridge iterations around the working physical firmware baseline. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, request handling and rail keep-alive/sweep behaviour. They are not a record of repeated physical firmware rewrites.
+V14–V23 were laptop-side simulator, browser-dashboard and Python-bridge iterations around the physical firmware baseline. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, FK/IK interaction, request handling and rail keep-alive/sweep behaviour. The V23 source is archived in [simulator/v23](../simulator/v23/README.md), including the Python bridge, browser renderer, decimated CAD mesh and a sanitised dashboard-reference sketch. These versions are not a record of repeated physical firmware rewrites.
+
+The V23 CAD visualisation animates commanded setpoints and displays encoder-reported rail position; it does not measure servo joint positions or perform collision detection. Its demo mode uses synthetic rail motion, not the physical motor.
 
 ## 7. Final sweep and camera feature
 
