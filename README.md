@@ -18,6 +18,10 @@ The [photo gallery](docs/PHOTO_GALLERY.md) now includes selected early design re
 
 ![Early physical assembly](media/development/01_early_physical_assembly.webp)
 
+## Competition showcase
+
+T2 was presented at the Intelligent Industrial Robotics Competition at Cairo University as part of EXPO 2027. [IEEE RAS Egypt Chapter's event recap](https://lnkd.in/p/dJbz-uRa) features the competition and participating teams.
+
 ## Project documentation
 
 | Guide | Purpose |
