@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Capture reproducible visual evidence from the T2 V23 simulator in OFFLINE demo mode.
+"""Capture the T2 V23 simulator in OFFLINE demo mode.
 
-This script never connects to the ESP32. It launches t2_sim.py --demo, records the
-browser UI, and saves screenshots plus a short WebM walkthrough under media/simulator.
+The script never connects to the ESP32. It captures the overview and attempts
+to reach the application's native pending-pose / confirmation state. It fails
+rather than writing a generic motion screenshot under a misleading filename.
 """
 from __future__ import annotations
 
@@ -64,7 +65,6 @@ def main() -> int:
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
-    # The server's webbrowser.open() call is intentionally suppressed in headless capture.
     env["BROWSER"] = "true"
     server = subprocess.Popen(
         [sys.executable, str(SIM_DIR / "t2_sim.py"), "--demo"],
@@ -105,19 +105,40 @@ def main() -> int:
                 full_page=True,
             )
 
-            # The demo-only endpoint animates a synthetic rail position. This is
-            # intentionally not a physical measurement or ESP32 command.
-            page.evaluate("() => fetch('/motor?dir=away').then(response => response.status)")
-            page.wait_for_timeout(3000)
+            # Inspect the visible controls and accessible labels. This avoids
+            # inventing selectors for controls that may not exist in a build.
+            visible_labels = page.locator("button:visible").all_text_contents()
+            visible_labels = [label.strip() for label in visible_labels if label.strip()]
+            print("Visible buttons:", visible_labels)
+
+            # The preview flow is driven by the simulator's own dashboard.
+            # Do not issue direct /pose requests here: doing so would bypass the
+            # very approval step that these screenshots are meant to document.
+            approve = page.get_by_role("button", name="Approve", exact=False)
+            cancel = page.get_by_role("button", name="Cancel", exact=False)
+            try:
+                approve.wait_for(state="visible", timeout=5000)
+                cancel.wait_for(state="visible", timeout=5000)
+            except Exception as exc:
+                raise RuntimeError(
+                    "Could not reach the native pending-pose confirmation state. "
+                    "The dashboard may require a user input/IK action to create a "
+                    "candidate pose. Update this capture script with the verified "
+                    "dashboard interaction and selectors; no substitute screenshot "
+                    "was saved."
+                ) from exc
+
             page.screenshot(
-                path=str(OUTPUT_DIR / "02_v23_offline_rail_motion.png"),
+                path=str(OUTPUT_DIR / "02_v23_pending_pose_preview.png"),
+                full_page=True,
+            )
+            page.screenshot(
+                path=str(OUTPUT_DIR / "03_v23_confirmation_controls.png"),
                 full_page=True,
             )
 
-            # Return the offline demonstration to its initial rail position.
-            page.evaluate("() => fetch('/motor?dir=home').then(response => response.status)")
-            page.wait_for_timeout(3000)
-
+            # The operator has already been shown the pending candidate. Capture
+            # it in the walkthrough; do not approve it or command robot motion.
             video = page.video
             context.close()
             if video is not None:
@@ -125,10 +146,9 @@ def main() -> int:
             browser.close()
 
         if video_source and video_source.is_file():
-            destination = OUTPUT_DIR / "t2_v23_simulator_walkthrough.webm"
-            shutil.copy2(video_source, destination)
+            shutil.copy2(video_source, OUTPUT_DIR / "t2_v23_simulator_walkthrough.webm")
         else:
-            raise RuntimeError("Playwright did not produce the simulator walkthrough video.")
+            raise RuntimeError("Playwright did not produce the simulator walkthrough.")
 
         print("Simulator media captured in:")
         for path in sorted(OUTPUT_DIR.iterdir()):
