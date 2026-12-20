@@ -2,9 +2,13 @@
 
 The resources below are references or peer contributions. They are not evidence that an external design, model or codebase was reproduced unchanged.
 
+## Base arm geometry
+
+The starting arm geometry used in the physical build was sourced from an existing GrabCAD model. The exact listing URL and original creator were not present in the archive available for this revision, so no unverified attribution is added. The project is described as assembly and integration work rather than original mechanical design of the arm. Add the exact GrabCAD listing when it is available.
+
 ## Mechanical and software references
 
-- [meArm UPV quick-start and design reference](https://www.thingiverse.com/thing:1740204) — arm concept adapted at roughly 2× scale.
+- [meArm UPV quick-start and design reference](https://www.thingiverse.com/thing:1740204) — reference material consulted during the project; it is not a claim that the final arm was mechanically designed from this model.
 - [uArmForROS repository](https://github.com/uArm-Developer/UArmForROS) — independent robotics/ROS reference, not a drop-in replacement for T2.
 - [ESP32 introductory video](https://youtu.be/xPlN_Tk3VLQ) — general learning resource; verify the board variant and pinout against the actual ESP32.
 - [Assembly video 1 — arm-to-carriage mounting](https://youtu.be/tHn-gffborc) and [assembly video 2 — carriage-to-rail assembly](https://youtu.be/-DBmbtBd6bg) — assembly references shared during the project, not recordings of the final T2 demonstration.
