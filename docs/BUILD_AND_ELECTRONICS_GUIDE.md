@@ -12,7 +12,7 @@ Use print orientation, wall thickness, infill and fastener geometry appropriate 
 
 ## Rail and mechanical assembly
 
-The [physical photo gallery](PHOTO_GALLERY.md) shows the assembled arm, rail carriage and linkage.
+The [physical photo gallery](PHOTO_GALLERY.md) shows the assembled arm, rail carriage and linkage, as well as an earlier assembly-stage photograph.
 
 ### Assembly recordings
 
@@ -42,6 +42,18 @@ The driver history matters: **the ZK-5AD failure and the early L298N's poor perf
 ## Ground reference and power distribution
 
 A key wiring issue was clarified during troubleshooting with Ali Ibrahim. The ESP32 ground must return to the **DC output negative (V−)** of the power supply used by the control system. The earlier wiring used an incorrect ground/reference point and did not keep positive feed and ground returns consistently distributed on their intended rails. Correct the supply return path and distribution together; do not simply trust a nearby label or a wire's colour.
+
+![Control enclosure layout](../media/electronics/02_control_enclosure.webp)
+
+The enclosure photograph records the arrangement of the ESP32, driver and power modules during development. It is illustrative evidence of the packaging/wiring stage, not a verified final wiring schematic.
+
+The ESP32 pinout card below was used as a physical reference during wiring. Use the final firmware mapping stated in this guide—not the reference card alone—to verify the actual connections.
+
+![ESP32 pinout reference card](../media/electronics/01_esp32_pinout_reference_card.webp)
+
+The close-up below records the perfboard wiring and soldered connections during development.
+
+![Perfboard wiring close-up](../media/electronics/03_perfboard_wiring_closeup.webp)
 
 For the final installation, verify the actual PSU terminal markings and continuity with a meter. The ESP32, PCA9685 logic, encoder and motor-driver logic need the appropriate common reference. Do not confuse DC output negative with protective earth or chassis. Never work on exposed mains wiring while energised.
 
@@ -74,4 +86,8 @@ Sources: [EGAS HSE electrical-work and fire guidance](https://www.egas.com.eg/si
 
 ## Limit-switch notes
 
-The final handover records a home switch connected COM-to-GND with GPIO22 set to `INPUT_PULLUP`: released = HIGH, pressed = LOW. There is no confirmed independent far-end limit switch. A normally-open switch also cannot detect a broken/disconnected wire as a separate fault. The generic contact diagram is a reference, not proof of a separate end switch in the final build.
+The final handover records a home switch connected COM-to-GND with GPIO22 set to `INPUT_PULLUP`: released = HIGH, pressed = LOW. There is no confirmed independent far-end limit switch. A normally-open switch also cannot detect a broken/disconnected wire as a separate fault.
+
+![Generic limit-switch contact reference](../media/component-references/01_limit_switch_contact_reference.webp)
+
+This is a generic contact-state illustration for understanding COM/NO/NC behaviour. It is not a photograph of the installed switch, a project-specific wiring diagram or evidence of a second end switch.
