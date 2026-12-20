@@ -1,10 +1,10 @@
 """T2 V23 laptop-hosted CAD simulator and ESP32 dashboard bridge.
 
-Run `python t2_sim.py` with a compatible T2 ESP32 access point reachable at
-192.168.4.1, or use `python t2_sim.py --demo` without connecting to hardware.
+Run `python t2_sim.py --demo` to preview the laptop-side interface without
+connecting to the robot. Demo rail movement is synthetic.
 
-This distribution includes the browser dashboard HTML and V23 limits as
-standalone data files; it does not include an Arduino sketch to flash.
+The browser dashboard, V23 configuration and decimated CAD mesh are packaged
+in v23_web_assets.zip beside this script. No Arduino sketch is included here.
 """
 import gzip
 import json
@@ -13,6 +13,8 @@ import sys
 import threading
 import time
 import webbrowser
+import zipfile
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, urlencode
@@ -20,10 +22,7 @@ from urllib.request import urlopen
 from urllib.error import HTTPError
 
 HERE = Path(__file__).resolve().parent
-DASHBOARD_ARCHIVE = HERE / "dashboard.html.gz"
-CONFIG_FILE = HERE / "sim_config.json"
-CAD_ARCHIVE = HERE / "cad_preview.json.gz"
-SIM_JS_ARCHIVE = HERE / "sim.js.gz"
+ASSET_BUNDLE = HERE / "v23_web_assets.zip"
 ROBOT = "http://192.168.4.1"
 DEMO = "--demo" in sys.argv
 ROUTES = {"/status", "/fk", "/ik", "/pose", "/motor", "/goto", "/keepalive"}
@@ -31,21 +30,21 @@ ESP_LOCK = threading.Lock()
 rail = {"mm": 55.0, "target": 55.0, "t": time.monotonic()}
 
 
-def load_config():
+@lru_cache(maxsize=8)
+def asset_bytes(name):
+    """Read a named asset from the packaged ZIP without extracting files."""
     try:
-        config = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Could not load simulator settings: {exc}") from exc
-    if not all(k in config for k in ("limits", "start", "clearance")):
-        raise RuntimeError("sim_config.json is missing required settings")
-    return config
+        with zipfile.ZipFile(ASSET_BUNDLE) as archive:
+            return archive.read(name)
+    except (OSError, KeyError, zipfile.BadZipFile) as exc:
+        raise RuntimeError(f"Could not read {name!r} from {ASSET_BUNDLE.name}: {exc}") from exc
 
 
-CONFIG = load_config()
+CONFIG = json.loads(asset_bytes("sim_config.json").decode("utf-8"))
 
 
 def demo_status():
-    """Simulate rail motion at an arbitrary demo-only speed of 100 mm/s."""
+    """Simulate rail movement at an arbitrary demo-only speed of 100 mm/s."""
     now = time.monotonic()
     step = 100 * (now - rail["t"])
     rail["t"] = now
@@ -79,9 +78,9 @@ def demo_command(path, query):
 
 def page():
     try:
-        html = gzip.decompress(DASHBOARD_ARCHIVE.read_bytes()).decode("utf-8")
-    except (OSError, EOFError, UnicodeDecodeError) as exc:
-        raise RuntimeError(f"Could not read compressed dashboard HTML: {exc}") from exc
+        html = gzip.decompress(asset_bytes("dashboard.html.gz")).decode("utf-8")
+    except (RuntimeError, EOFError, UnicodeDecodeError) as exc:
+        raise RuntimeError(f"Could not load dashboard HTML: {exc}") from exc
     settings = (
         "<script>window.T2_LIMITS = " + json.dumps(CONFIG["limits"]) + ";\n"
         + "window.T2_START = " + json.dumps(CONFIG["start"]) + ";\n"
@@ -112,14 +111,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(500, str(exc))
         if url.path == "/sim.js":
             try:
-                js = gzip.decompress(SIM_JS_ARCHIVE.read_bytes())
-            except (OSError, EOFError) as exc:
+                js = gzip.decompress(asset_bytes("sim.js.gz"))
+            except (RuntimeError, EOFError) as exc:
                 return self.reply(500, f"Could not load simulator JavaScript: {exc}")
             return self.reply(200, js, "application/javascript")
         if url.path == "/cad.json":
             try:
-                cad = gzip.decompress(CAD_ARCHIVE.read_bytes())
-            except (OSError, EOFError) as exc:
+                cad = gzip.decompress(asset_bytes("cad_preview.json.gz"))
+            except (RuntimeError, EOFError) as exc:
                 return self.reply(500, f"Could not read compressed CAD mesh: {exc}")
             return self.reply(200, cad, "application/json")
         if url.path not in ROUTES:
@@ -190,10 +189,13 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    required = [DASHBOARD_ARCHIVE, CONFIG_FILE, CAD_ARCHIVE, SIM_JS_ARCHIVE]
-    missing = [path.name for path in required if not path.is_file()]
-    if missing:
-        raise SystemExit("Missing simulator files: " + ", ".join(missing))
+    if not ASSET_BUNDLE.is_file():
+        raise SystemExit(f"Missing simulator asset bundle: {ASSET_BUNDLE.name}")
+    try:
+        for name in ("dashboard.html.gz", "sim.js.gz", "cad_preview.json.gz", "sim_config.json"):
+            asset_bytes(name)
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from exc
     server = ThreadingHTTPServer(("127.0.0.1", 8000), Handler)
     print("Open http://localhost:8000", "(DEMO, robot not used)" if DEMO else "")
     webbrowser.open("http://localhost:8000")
