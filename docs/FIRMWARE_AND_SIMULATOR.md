@@ -22,14 +22,26 @@ The rail scale is reconstructed from source constants and still requires physica
 
 The intermediate bench-test handover records servo tests on PCA9685 CH0, CH2 and CH4. The final `yarab.ino` archive maps Base to CH0, Elbow to CH2 and Shoulder to CH8. These are different snapshots: use the final source mapping when reviewing the final firmware, and do not silently rewrite the bench-test notes to match it.
 
+## V23 laptop-side simulator package
+
+The runnable V23 laptop-side simulator and dashboard source is included in [`simulator/v23`](../simulator/v23/README.md). It contains the Python localhost bridge, browser-side WebGL CAD renderer, decimated CAD mesh and a sanitised dashboard-reference sketch.
+
+Run without connecting to the robot:
+
+```bash
+python simulator/v23/t2_sim.py --demo
+```
+
+Then open `http://localhost:8000` if the browser does not open automatically. Demo mode simulates rail movement in software at an arbitrary 100 mm/s; that rate is synthetic, not a measured motor speed.
+
+**Version boundary:** `dashboard_reference.ino.gz` is a V23 simulator reference used to extract the embedded dashboard HTML and its joint-limit/clearance settings. It is not the final firmware archive and is not a recommendation to flash it. The V23 shoulder/elbow command limits differ from the final working firmware snapshot in `firmware/Yarab_firmware_source.zip`. Do not connect robot mode or mix the two configurations until the deployed ESP32 firmware and the simulator bridge have been explicitly reconciled. The Wi-Fi password in the reference sketch is replaced with a placeholder.
+
+The V23 renderer uses the CAD mesh to visualise the commanded arm pose and encoder-reported rail position. Servo motion is animated at an assumed rate; actual servo shaft positions are not measured. The preview is not a physics engine or collision checker. Demo rail motion is synthetic. The browser code includes a `?direct` mode that bypasses the approval preview; do not use it for normal operation.
+
 ## V14–V23 simulator revisions
 
-The numbered V14–V23 iterations were mainly simulator, browser-preview and Python-bridge development around the known-working controller. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, request handling and rail keep-alive/sweep behaviour. They should not be read as a sequence of physical firmware rewrites or reflashes.
-
-Some simulator bundles carried a local `yarab.ino` reference copy so the Python bridge could extract embedded dashboard HTML and read joint constraints. A simulator reference sketch is not automatically the firmware to flash to the ESP32.
+The numbered V14–V23 iterations were predominantly laptop simulator, browser-dashboard and Python-bridge development around the working physical firmware baseline. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, request handling and rail keep-alive/sweep behaviour. They are not a sequence of physical firmware rewrites or reflashes.
 
 ## Software safeguards and limits
 
 The later Python bridge checked pose parameters and configured limits before forwarding requests. These are source-level safeguards, not proof of reliable full-stroke movement. A valid IK solution is not proof that the carriage reached its requested physical endpoint.
-
-The browser preview is a visualisation, not measured feedback. The servos receive commanded setpoints; the archived firmware does not measure their actual joint angles.
