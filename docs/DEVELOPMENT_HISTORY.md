@@ -40,9 +40,15 @@ The Phase 3 report (1 December 2026) presented Jacobian, singularity, workspace,
 
 Subsequent bench tests established limited PCA9685 and servo function, L298N direction control, signed encoder acquisition, short rail jogs and short-range closed-loop positioning. A later upload/startup incident caused unexpected rail motion and invalidated the temporary encoder reference; the cause was not conclusively established. Full-stroke scanning was therefore not accepted as passed. See the [intermediate test log](INTERMEDIATE_TEST_LOG.md).
 
-## 6. Simulator and preview iterations
+## 6. Laptop-side simulator and dashboard iterations
 
-V14–V23 were predominantly simulator, browser-preview and Python-bridge iterations around the working physical firmware baseline. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, request handling and rail keep-alive/sweep behaviour. They are not a record of repeated physical firmware rewrites.
+V14–V23 were predominantly laptop-side simulator, browser-dashboard and Python-bridge iterations around the physical firmware baseline. The V23 package is preserved in [`simulation/laptop-v23/`](../simulation/laptop-v23/) and described in the [laptop simulator guide](LAPTOP_SIMULATOR_GUIDE.md).
+
+The laptop application runs a Python localhost server, serves the ESP32 dashboard HTML, loads the CAD mesh into a browser WebGL renderer, previews FK/IK target poses and lets the operator approve or cancel a pose before forwarding a command. Robot mode bridges to a compatible ESP32 API; `--demo` runs an offline mock rail for interface testing.
+
+The revisions addressed visual base orientation, rest pose, CAD alignment, pose/limit handling, request serialization, rail keepalive and sweep behaviour. V23 removed an unverified elbow extension from the automatic workspace sweep and retained a coupled shoulder/elbow restriction. That was a conservative software change, not physical collision validation or proof of maximum workspace.
+
+The V23 `dashboard_reference.ino.gz` is included to provide the matching embedded HTML and configuration to the laptop bridge. It is a simulator reference snapshot, not the separately archived final firmware baseline and should not be flashed as a replacement.
 
 ## 7. Final sweep and camera feature
 

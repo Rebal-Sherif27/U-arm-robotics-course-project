@@ -18,18 +18,30 @@ The archive contains `firmware/yarab/yarab.ino`. Its Wi-Fi password is replaced 
 
 The rail scale is reconstructed from source constants and still requires physical measurement. The 55 mm term is a world-coordinate offset, not extra carriage travel.
 
+## Laptop-hosted V23 CAD simulator
+
+The final project archive also includes a separate laptop-side simulator package at [`simulation/laptop-v23/`](../simulation/laptop-v23/), with run instructions in the [laptop simulator guide](LAPTOP_SIMULATOR_GUIDE.md).
+
+The package contains:
+- `t2_sim.py`: Python localhost server and optional HTTP bridge to the ESP32 web API.
+- `sim.js.gz`: browser-side WebGL CAD renderer, animated pose preview and approve/cancel interaction.
+- `cad_preview.json.gz`: compressed, lightweight decimation of the supplied CAD assembly mesh, served locally as `/cad.json`.
+- `dashboard_reference.ino.gz`: the V23 dashboard/constraint reference used by the Python bridge to extract the embedded dashboard HTML, startup pose, joint limits and clearance rule.
+
+Run `python t2_sim.py --demo` for offline interface testing without a robot. Run `python t2_sim.py` only when the laptop can reach a compatible ESP32 web API at `192.168.4.1`. The local server binds to `127.0.0.1`.
+
+**The V23 `dashboard_reference.ino.gz` is not the separately archived final working firmware.** It uses different shoulder/elbow constraints from the final firmware archive and is included because the V23 bridge reads its embedded HTML and configuration. Do not flash it as a replacement or mix the two configurations without reconciling the deployed firmware and API.
+
 ## Earlier bench-test channel mapping
 
 The intermediate bench-test handover records servo tests on PCA9685 CH0, CH2 and CH4. The final `yarab.ino` archive maps Base to CH0, Elbow to CH2 and Shoulder to CH8. These are different snapshots: use the final source mapping when reviewing the final firmware, and do not silently rewrite the bench-test notes to match it.
 
 ## V14–V23 simulator revisions
 
-The numbered V14–V23 iterations were mainly simulator, browser-preview and Python-bridge development around the known-working controller. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, request handling and rail keep-alive/sweep behaviour. They should not be read as a sequence of physical firmware rewrites or reflashes.
-
-Some simulator bundles carried a local `yarab.ino` reference copy so the Python bridge could extract embedded dashboard HTML and read joint constraints. A simulator reference sketch is not automatically the firmware to flash to the ESP32.
+The numbered V14–V23 iterations were predominantly simulator, browser-dashboard and Python-bridge development around the physical firmware baseline. They addressed visual base orientation, rest pose, CAD alignment, UI constraints, FK/IK requests, request handling, rail keep-alive/sweep behaviour and later coupled shoulder/elbow command restrictions. They should not be read as a sequence of physical firmware reflashes.
 
 ## Software safeguards and limits
 
-The later Python bridge checked pose parameters and configured limits before forwarding requests. These are source-level safeguards, not proof of reliable full-stroke movement. A valid IK solution is not proof that the carriage reached its requested physical endpoint.
+The V23 bridge extracts the configured joint limits and a coupled shoulder/elbow clearance rule from its local reference sketch, checks pose commands before forwarding them, serializes ordinary ESP32 requests, and gives STOP/keepalive requests a faster path. These are software-side safeguards, not proof of reliable full-stroke movement or collision-free operation.
 
-The browser preview is a visualisation, not measured feedback. The servos receive commanded setpoints; the archived firmware does not measure their actual joint angles.
+The CAD preview is an operator visualization, not a validated digital twin or collision checker. It does not detect collisions. Servo movement in the model is animated from commanded setpoints at an assumed rate; actual servo joint angles are not measured. Rail position follows encoder status when homed, while the rail scale still requires physical calibration. The offline demo uses synthetic rail motion and is not physical test evidence.

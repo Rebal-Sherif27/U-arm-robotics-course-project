@@ -14,9 +14,13 @@ T2 is a four-DOF positioning manipulator: a three-joint arm mounted on a motoris
 
 ## Design and build evidence
 
-The [photo gallery](docs/PHOTO_GALLERY.md) now includes selected early design references, CAD context, assembly-stage evidence, wiring and enclosure photographs. Reference images are explicitly distinguished from the as-built prototype.
+The [photo gallery](docs/PHOTO_GALLERY.md) includes selected early design references, CAD context, assembly-stage evidence, wiring and enclosure photographs. Reference images are explicitly distinguished from the as-built prototype.
 
 ![Early physical assembly](media/development/01_early_physical_assembly.webp)
+
+## Laptop-side CAD simulator
+
+The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an interactive pose preview with approve/cancel controls, and an offline demo mode. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run it and distinguishes its V23 reference firmware from the separately archived final firmware.
 
 ## Competition showcase
 
@@ -28,8 +32,9 @@ T2 was presented at the Intelligent Industrial Robotics Competition at Cairo Uni
 |---|---|
 | [Project overview](docs/PROJECT_OVERVIEW.md) | Course scope, mechanism, development and authorship |
 | [Build and electronics](docs/BUILD_AND_ELECTRONICS_GUIDE.md) | Assembly, wiring, failed parts, materials and safety |
+| [Laptop simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) | V23 Python bridge, WebGL CAD preview, demo mode and safety limits |
+| [Firmware and simulator history](docs/FIRMWARE_AND_SIMULATOR.md) | Final firmware baseline and simulator revisions |
 | [Intermediate test log](docs/INTERMEDIATE_TEST_LOG.md) | Bench tests between Phase 3 and final submission |
-| [Firmware and simulator](docs/FIRMWARE_AND_SIMULATOR.md) | Final firmware baseline and simulator history |
 | [Development history](docs/DEVELOPMENT_HISTORY.md) | Mechanical, electrical and software development |
 | [Validation and limitations](docs/VALIDATION_AND_LIMITATIONS.md) | What worked, what did not, and what is not claimed |
 | [Phase 2 report summary](docs/PHASE_2_REPORT_SUMMARY.md) | Report revisions and earlier technical configuration |
