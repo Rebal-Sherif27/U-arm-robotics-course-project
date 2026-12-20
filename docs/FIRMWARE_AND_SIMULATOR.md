@@ -24,7 +24,7 @@ The intermediate bench-test handover records servo tests on PCA9685 CH0, CH2 and
 
 ## V23 laptop-side simulator package
 
-The runnable V23 laptop-side simulator and dashboard source is included in [`simulator/v23`](../simulator/v23/README.md). It contains the Python localhost bridge, browser-side WebGL CAD renderer, decimated CAD mesh and a sanitised dashboard-reference sketch.
+The runnable V23 laptop-side simulator and dashboard source is included in [`simulator/v23`](../simulator/v23/README.md). It contains the Python localhost bridge, compressed browser dashboard HTML, V23 configuration, browser-side WebGL CAD renderer and decimated CAD mesh.
 
 Run without connecting to the robot:
 
@@ -34,7 +34,7 @@ python simulator/v23/t2_sim.py --demo
 
 Then open `http://localhost:8000` if the browser does not open automatically. Demo mode simulates rail movement in software at an arbitrary 100 mm/s; that rate is synthetic, not a measured motor speed.
 
-**Version boundary:** `dashboard_reference.ino.gz` is a V23 simulator reference used to extract the embedded dashboard HTML and its joint-limit/clearance settings. It is not the final firmware archive and is not a recommendation to flash it. The V23 shoulder/elbow command limits differ from the final working firmware snapshot in `firmware/Yarab_firmware_source.zip`. Do not connect robot mode or mix the two configurations until the deployed ESP32 firmware and the simulator bridge have been explicitly reconciled. The Wi-Fi password in the reference sketch is replaced with a placeholder.
+**Version boundary:** `sim_config.json` contains V23 simulator reference limits and clearance settings; it is not the final firmware configuration. The V23 shoulder/elbow command limits differ from the final working firmware snapshot in `firmware/Yarab_firmware_source.zip`. Do not connect robot mode or mix the two configurations until the deployed ESP32 firmware and the simulator bridge have been explicitly reconciled. No Arduino sketch is included in the laptop simulator package; use the separately archived final firmware only as documented.
 
 The V23 renderer uses the CAD mesh to visualise the commanded arm pose and encoder-reported rail position. Servo motion is animated at an assumed rate; actual servo shaft positions are not measured. The preview is not a physics engine or collision checker. Demo rail motion is synthetic. The browser code includes a `?direct` mode that bypasses the approval preview; do not use it for normal operation.
 
