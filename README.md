@@ -2,7 +2,7 @@
 
 **Robotics Engineering (MDPS 423) · Cairo University, Faculty of Engineering · Fall 2026**
 
-T2 is a four-DOF positioning manipulator: a three-joint arm mounted on a motorised linear rail. The elbow servo drives a four-bar linkage; the gripper is a separate auxiliary actuator and is not a fifth positioning DOF. The arm adapts a meArm-UPV-style mechanism at approximately 2× scale.
+T2 is a four-DOF positioning manipulator: an assembled three-joint arm mounted on a motorised linear rail. The elbow servo drives a four-bar linkage; the gripper is a separate auxiliary actuator and is not a fifth positioning DOF. The mechanical assembly is based on an existing GrabCAD/meArm-UPV-style reference at approximately 2× scale; the work documented here focuses on assembly, fitment, integration and control rather than claiming original ground-up mechanical design.
 
 ## Physical prototype
 
@@ -12,9 +12,9 @@ T2 is a four-DOF positioning manipulator: a three-joint arm mounted on a motoris
 
 ![Rail-axis perspective](media/physical-prototype/03_rail_axis_perspective.jpg)
 
-## Design and build evidence
+## CAD reference and assembly evidence
 
-The [photo gallery](docs/PHOTO_GALLERY.md) includes selected early design references, CAD context, assembly-stage evidence, wiring and enclosure photographs. Reference images are explicitly distinguished from the as-built prototype.
+The mechanical CAD reference was sourced from GrabCAD rather than created as an original ground-up design. The project work focused on assembling and integrating the arm and rail, fitting and printing components, electrical integration, embedded control and software. The [photo gallery](docs/PHOTO_GALLERY.md) separates reference material from the as-built prototype and documents the assembly, wiring and enclosure.
 
 ![Early physical assembly](media/development/01_early_physical_assembly.webp)
 
@@ -22,7 +22,7 @@ The [photo gallery](docs/PHOTO_GALLERY.md) includes selected early design refere
 
 The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an interactive pose preview with approve/cancel controls, and an offline demo mode. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run it and distinguishes its V23 reference firmware from the separately archived final firmware.
 
-## Competition showcase
+## Simulator demonstration\n\nThe complete project archive includes the V23 laptop-side simulator source. The following evidence is captured from its **offline demo mode**; the rail animation is synthetic and is not physical robot test evidence.\n\n![V23 laptop simulator dashboard](media/simulator/01_v23_dashboard_overview.png)\n\n![V23 offline rail-motion demonstration](media/simulator/02_v23_offline_rail_motion.png)\n\n[Watch the V23 simulator walkthrough](media/simulator/t2_v23_simulator_walkthrough.webm) · [Capture instructions](docs/SIMULATOR_DEMO_MEDIA.md)\n\n## Competition showcase
 
 T2 was presented at the Intelligent Industrial Robotics Competition at Cairo University as part of EXPO 2027. [IEEE RAS Egypt Chapter's event recap](https://lnkd.in/p/dJbz-uRa) features the competition and participating teams.
 
