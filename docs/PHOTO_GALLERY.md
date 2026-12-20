@@ -47,3 +47,15 @@ The perfboard close-up records the wiring and soldered interconnections during d
 The limit-switch contact illustration is a generic wiring reference, not a photograph of the installed switch or proof of a separate far-end limit switch.
 
 ![Generic limit-switch contact reference](../media/component-references/01_limit_switch_contact_reference.webp)
+
+## Laptop-side simulator evidence
+
+The following captures come from the checked-in V23 application running in **offline demo mode**. The rail movement in these captures is synthetic interface demonstration, not physical motor evidence.
+
+![V23 laptop simulator dashboard](../media/simulator/01_v23_dashboard_overview.png)
+
+![V23 offline rail-motion demonstration](../media/simulator/02_v23_offline_rail_motion.png)
+
+[Watch the V23 simulator walkthrough](../media/simulator/t2_v23_simulator_walkthrough.webm)
+
+Capture procedure: [Simulator visual evidence](SIMULATOR_DEMO_MEDIA.md).
