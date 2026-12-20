@@ -56,3 +56,8 @@ The server binds to `127.0.0.1`, so the interface is intended to be used from th
 - A URL `?direct` mode bypasses the approval preview; it is not recommended for normal operation.
 - The Wi-Fi STOP command is not a hardwired emergency stop. Keep the robot supervised and stop/remove motor power if it binds, stalls, overheats or behaves unexpectedly.
 - This package does not provide the unfinished camera/vision feature, autonomous object detection or validated full-stroke scanning.
+## Capturing screenshots and a walkthrough
+
+The repository includes an automated capture script at `tools/capture_simulator_media.py`. It starts the simulator in `--demo` mode, captures the browser interface and an offline rail-motion sequence, and writes the outputs to `media/simulator/`.
+
+See [Simulator visual evidence](SIMULATOR_DEMO_MEDIA.md) for the local command and the interpretation limits of the generated media. **The capture uses synthetic demo motion and does not connect to the physical ESP32.**
