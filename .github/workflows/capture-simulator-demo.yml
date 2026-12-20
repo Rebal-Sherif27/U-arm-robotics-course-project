@@ -1,0 +1,58 @@
+name: Capture V23 simulator media
+
+on:
+  push:
+    branches:
+      - docs/simulator-demo-media-and-portfolio-polish
+    paths:
+      - ".github/workflows/capture-simulator-demo.yml"
+      - "tools/capture_simulator_media.py"
+      - "simulation/laptop-v23/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out project branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install browser capture dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Capture V23 simulator screenshots and walkthrough
+        run: python tools/capture_simulator_media.py
+
+      - name: Commit generated simulator media to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/simulator/
+          if git diff --cached --quiet; then
+            echo "No simulator media changes to commit."
+          else
+            git commit -m "Add V23 offline simulator visual evidence"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
+
+      - name: Upload simulator media as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: t2-v23-simulator-media
+          path: media/simulator/
+          if-no-files-found: error
+          retention-days: 30
