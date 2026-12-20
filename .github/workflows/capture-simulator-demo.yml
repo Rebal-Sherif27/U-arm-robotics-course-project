@@ -1,5 +1,9 @@
 name: Capture V23 simulator media
 
+concurrency:
+  group: t2-v23-media-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
