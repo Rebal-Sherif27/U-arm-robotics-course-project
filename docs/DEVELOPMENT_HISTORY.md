@@ -4,7 +4,7 @@ This summary consolidates the Phase 2 and Phase 3 report versions, supplied firm
 
 ## 1. Initial concept and rail exploration
 
-The project adapted a meArm-UPV-style arm at approximately 2× scale and mounted it on a motorised linear rail. The following AI-generated illustration was supplied as an initial concept reference; it is not an as-built design.
+The mechanical starting point was an existing CAD assembly/reference sourced from GrabCAD; this was not an original ground-up mechanical design. The work documented here focuses on the physical assembly, fitment, component adjustments and integration of the arm with a motorised linear rail. The following AI-generated illustration was supplied as an initial concept reference; it is not an as-built design.
 
 ![AI-generated initial concept reference](../media/design-references/01_ai_concept_board.webp)
 
@@ -14,7 +14,7 @@ A supplied CAD assembly was also used as a geometry reference. It is a static as
 
 ## 2. CAD, printing and assembly
 
-The arm was modelled in CAD, then fabricated and assembled with the rail carriage. This photo records an early physical assembly stage; the final prototype views are in the [photo gallery](PHOTO_GALLERY.md).
+A CAD model sourced from GrabCAD was used as the mechanical reference. The physical arm and rail were then assembled and integrated; this photo records an early assembly stage. The final prototype views are in the [photo gallery](PHOTO_GALLERY.md).
 
 ![Early physical assembly](../media/development/01_early_physical_assembly.webp)
 
