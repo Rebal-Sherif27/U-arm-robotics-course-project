@@ -107,7 +107,7 @@ def main() -> int:
 
             # The demo-only endpoint animates a synthetic rail position. This is
             # intentionally not a physical measurement or ESP32 command.
-            page.evaluate("() => fetch('/motor?dir=away')")
+            page.evaluate("() => fetch('/motor?dir=away').then(response => response.status)")
             page.wait_for_timeout(3000)
             page.screenshot(
                 path=str(OUTPUT_DIR / "02_v23_offline_rail_motion.png"),
@@ -115,7 +115,7 @@ def main() -> int:
             )
 
             # Return the offline demonstration to its initial rail position.
-            page.evaluate("() => fetch('/motor?dir=home')")
+            page.evaluate("() => fetch('/motor?dir=home').then(response => response.status)")
             page.wait_for_timeout(3000)
 
             video = page.video
