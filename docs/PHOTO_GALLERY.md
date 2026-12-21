@@ -48,14 +48,8 @@ The limit-switch contact illustration is a generic wiring reference, not a photo
 
 ![Generic limit-switch contact reference](../media/component-references/01_limit_switch_contact_reference.webp)
 
-## Laptop-side simulator evidence
+## Laptop-side simulator
 
-The following captures come from the checked-in V23 application running in **offline demo mode**. The rail movement in these captures is synthetic interface demonstration, not physical motor evidence.
+The V23 simulator includes an FK/IK-driven target-pose preview. Before a candidate pose is approved, the browser CAD view displays the target arm pose as a yellow ghost. The operator can approve or cancel before a command is sent.
 
-![V23 laptop simulator dashboard](../media/simulator/01_v23_dashboard_overview.png)
-
-![V23 offline rail-motion demonstration](../media/simulator/02_v23_offline_rail_motion.png)
-
-[Watch the V23 simulator walkthrough](../media/simulator/t2_v23_simulator_walkthrough.webm)
-
-Capture procedure: [Simulator visual evidence](SIMULATOR_DEMO_MEDIA.md).
+The duplicate full-page dashboard captures and synthetic rail-motion screenshot/video have been removed from this gallery. The single simulator image planned for this section is a direct capture of the **yellow pre-approval ghost pose**, not a static dashboard overview or an offline rail-motion demo. It is intentionally not substituted with a manually drawn illustration.

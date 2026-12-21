@@ -4,6 +4,8 @@ This is a project build retrospective, not a certified wiring diagram or step-by
 
 ## Mechanical materials and fabrication
 
+The course teaching assistant supplied the initial cut files used as fabrication inputs. Rebal developed the CAD assembly and mechanical layout around those files, then carried out the fitment, adjustments and physical integration independently. The resulting assembly has similarities to a publicly available GrabCAD model, but is not the same model and is not an unchanged download.
+
 The project compared acrylic sheet parts with 3D-printed parts. **For this arm's structural links, brackets and moving joints, avoid acrylic and prefer properly designed 3D-printed PLA parts.** In this build, acrylic was difficult to rework or refinish with a soldering tip or sandpaper, screw fits and joint clearances were troublesome, the material cracked during handling/assembly, and it did not hold up as well under the loads and repeated adjustment expected of the mechanism.
 
 ![Full rail assembly](../media/physical-prototype/01_full_rail_assembly.jpg)
@@ -11,6 +13,8 @@ The project compared acrylic sheet parts with 3D-printed parts. **For this arm's
 Use print orientation, wall thickness, infill and fastener geometry appropriate to the load. PLA is the project's preferred practical material here, not a universal guarantee of strength or heat resistance.
 
 ## Rail and mechanical assembly
+
+The **850 mm dimension is the permitted robot/carriage movement along the rail**, not the overall physical rail length. The total rail assembly length also includes the diameter/footprint of the robot base; that diameter is not recorded here.
 
 The [physical photo gallery](PHOTO_GALLERY.md) shows the assembled arm, rail carriage and linkage, as well as an earlier assembly-stage photograph.
 
@@ -31,7 +35,7 @@ Build notes recorded M4/M5 fastener mismatches, missing nuts, a 3 mm spacer adju
 | PCA9685 PWM servo controller | Used by the final `yarab.ino` firmware. Final-source channels are Base CH0, Elbow CH2 and Shoulder CH8. |
 | MG995 servos | Three primary arm actuators. **Two MG995 servo motors burned out during development**; the exact root cause was not conclusively established. |
 | SG90 servo | Auxiliary gripper servo; it was found damaged and was excluded from final commissioning. |
-| ZK-5AD H-bridge DC motor driver | An early rail-driver trial unit. The author reports that it burned during testing after an early test-sketch attempt. It was not the final driver. |
+| ZK-5AD H-bridge DC motor driver | An early rail-driver trial unit. It burned during testing after an early test-sketch attempt. It was not the final driver. |
 | L298N H-bridge DC motor driver | The first unit was unreliable and close to unusable for the intended rail operation. It was replaced; the replacement later passed basic forward/reverse tests. Final source uses GPIO27/14 and the B channel. |
 | DC-DC adjustable 15 A buck converter, DC106 | Listed in the parts notes; historical purchase note: 350 EGP, not a current price or independent rating verification. |
 | XL4016 regulator module | Used in the earlier servo-power setup; do not assume it is the same module as DC106. |
@@ -41,7 +45,7 @@ The driver history matters: **the ZK-5AD failure and the early L298N's poor perf
 
 ## Ground reference and power distribution
 
-A key wiring issue was clarified during troubleshooting with Ali Ibrahim. The ESP32 ground must return to the **DC output negative (V−)** of the power supply used by the control system. The earlier wiring used an incorrect ground/reference point and did not keep positive feed and ground returns consistently distributed on their intended rails. Correct the supply return path and distribution together; do not simply trust a nearby label or a wire's colour.
+The ESP32 ground must return to the **DC output negative (V−)** of the power supply used by the control system. The build required careful troubleshooting of the ground/reference wiring and power-return distribution. The final arrangement should be checked against the actual PSU terminals and continuity with a meter; do not infer the connection from wire colour or a nearby label.
 
 ![Control enclosure layout](../media/electronics/02_control_enclosure.webp)
 

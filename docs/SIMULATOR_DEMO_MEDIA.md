@@ -1,33 +1,17 @@
 # Simulator visual evidence
 
-The repository includes a laptop-hosted V23 CAD simulator. The screenshots and short
-walkthrough linked from the README are generated from the checked-in simulator code,
-not reconstructed artwork.
+## Intended single-image evidence
 
-## Capture the media locally
+The V23 simulator's most useful visual evidence is the **pre-approval target-pose preview**: after an FK or IK target is calculated, the browser CAD view shows the candidate robot pose as a yellow ghost before the operator chooses Approve or Cancel.
 
-From the repository root:
+The older full-page dashboard overview and offline rail-motion captures have been retired. They repeated nearly the same dashboard, consumed considerable page space and did not show the key FK/IK approval feature. The previous offline rail-motion clip was synthetic demo motion, not physical robot evidence.
 
-```bash
-python -m pip install playwright
-python -m playwright install chromium
-python tools/capture_simulator_media.py
-```
+A replacement image should be captured directly from the checked-in V23 application with a valid FK/IK candidate active and the yellow ghost visible. It should be a single crop containing the 3D simulation viewport and enough of the approval controls to show the sequence. Do not substitute a manually reconstructed diagram or label synthetic rail motion as hardware evidence.
 
-The script launches `simulation/laptop-v23/t2_sim.py --demo`, opens the local browser
-interface, captures two screenshots, and records a short WebM walkthrough. Output is
-written to `media/simulator/`.
+## Compact dashboard layout
 
-The GitHub Actions workflow also runs this capture on updates to the simulator package
-or capture script and commits the generated files to its working branch.
+Keep the 3D simulation viewport as the primary visual. Place the forward-kinematics and inverse-kinematics controls in a compact block **immediately below the simulation box**, rather than using a separate tall column that reduces the viewport area. The dashboard source is embedded in the compressed V23 reference firmware and renderer; the current documentation describes the intended layout and does not claim that those embedded UI files have already been rearranged.
 
-## Important interpretation
+## Interpretation boundary
 
-The capture script uses **offline demo mode**. The synthetic rail movement is generated
-by the local Python demo server at an arbitrary demonstration speed. It does not contact
-the ESP32, command the physical robot, measure motor performance, prove full-stroke
-travel, or validate collision safety.
-
-Use the screenshots and video to demonstrate the **software interface and preview
-workflow**. Use the physical-prototype photographs separately when presenting hardware
-evidence. Do not label the offline demo as a recording of physical robot motion.
+The yellow ghost is a commanded target-pose visualization. It is not measured joint feedback, a collision checker, proof that the arm has physically reached the target, or a safety-certified digital twin. The offline demo mode uses synthetic rail motion and does not connect to the physical ESP32.

@@ -2,7 +2,9 @@
 
 **Robotics Engineering (MDPS 423) · Cairo University, Faculty of Engineering · Fall 2026**
 
-T2 is a four-DOF positioning manipulator: an assembled three-joint arm mounted on a motorised linear rail. The elbow servo drives a four-bar linkage; the gripper is a separate auxiliary actuator and is not a fifth positioning DOF. The mechanical assembly is based on an existing GrabCAD/meArm-UPV-style reference at approximately 2× scale; the work documented here focuses on assembly, fitment, integration and control rather than claiming original ground-up mechanical design.
+T2 is a four-DOF positioning manipulator: an assembled three-joint arm mounted on a motorised linear rail. The elbow servo drives a four-bar linkage; the gripper is a separate auxiliary actuator and is not a fifth positioning DOF.
+
+**Individual authorship:** Rebal Sherif carried out the project's CAD development, mechanical assembly and fitment, fabrication/adjustments, electrical integration, embedded control, kinematic modelling and simulator development independently. The course TA supplied the initial cut files used as fabrication inputs; these were a course-provided starting point, not a co-developed project. The resulting CAD/assembly is Rebal's own development around those inputs. It has similarities to a publicly available GrabCAD design, but it is not the same model and was not copied or used unchanged.
 
 ## Physical prototype
 
@@ -12,17 +14,29 @@ T2 is a four-DOF positioning manipulator: an assembled three-joint arm mounted o
 
 ![Rail-axis perspective](media/physical-prototype/03_rail_axis_perspective.jpg)
 
-## CAD reference and assembly evidence
+## CAD reference, cut files and assembly evidence
 
-The mechanical CAD reference was sourced from GrabCAD rather than created as an original ground-up design. The project work focused on assembling and integrating the arm and rail, fitting and printing components, electrical integration, embedded control and software. The [photo gallery](docs/PHOTO_GALLERY.md) separates reference material from the as-built prototype and documents the assembly, wiring and enclosure.
+The course TA supplied the initial cut files. Rebal independently developed the CAD assembly and the remaining mechanical layout/integration around those inputs. A similar-looking public GrabCAD model exists, but the T2 assembly is not identical to it; do not describe the T2 CAD as a direct GrabCAD download or unchanged reproduction. The [photo gallery](docs/PHOTO_GALLERY.md) separates reference material from the as-built prototype and documents the assembly, wiring and enclosure.
 
 ![Early physical assembly](media/development/01_early_physical_assembly.webp)
 
-## Laptop-side CAD simulator
+## Rail travel and geometry
 
-The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an interactive pose preview with approve/cancel controls, and an offline demo mode. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run it and distinguishes its V23 reference firmware from the separately archived final firmware.
+The **850 mm value is the permitted robot/carriage movement along the rail**, not the total physical length of the rail assembly. To describe the full rail length including the robot base footprint, add the base diameter to the 850 mm permitted movement; the base diameter is not specified in this repository. Keep usable travel, base footprint and overall rail length as separate dimensions.
 
-## Simulator demonstration\n\nThe complete project archive includes the V23 laptop-side simulator source. The following evidence is captured from its **offline demo mode**; the rail animation is synthetic and is not physical robot test evidence.\n\n![V23 laptop simulator dashboard](media/simulator/01_v23_dashboard_overview.png)\n\n![V23 offline rail-motion demonstration](media/simulator/02_v23_offline_rail_motion.png)\n\n[Watch the V23 simulator walkthrough](media/simulator/t2_v23_simulator_walkthrough.webm) · [Capture instructions](docs/SIMULATOR_DEMO_MEDIA.md)\n\n## Competition showcase
+## Simulation-to-hardware calibration
+
+The simulator required multiple geometry and coordinate-alignment adjustments to correspond to the physical robot. The 90-degree base-orientation correction was only one part of this work; it should not be presented as the sole calibration. The [project overview](docs/PROJECT_OVERVIEW.md), [development history](docs/DEVELOPMENT_HISTORY.md) and [validation notes](docs/VALIDATION_AND_LIMITATIONS.md) describe the alignment work and its evidence boundaries.
+
+## Laptop-side CAD simulator and pose approval
+
+The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an FK/IK pose workflow, a yellow target-pose ghost preview, and approve/cancel controls. The yellow ghost represents the candidate pose before approval; the physical command is sent only after the operator approves it. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains the V23 package and distinguishes its reference firmware from the separately archived final firmware.
+
+The simulator visual intended for this page is **one cropped capture of the pre-approval ghost-pose state**. The earlier full-page dashboard and synthetic rail-motion screenshots have been retired because they duplicated the interface and did not show the key FK/IK approval feature. A replacement image is not embedded until that exact pre-approval state has been captured directly from the V23 application.
+
+For a compact dashboard presentation, the FK and IK controls should sit **directly below the 3D simulation viewport**, leaving the viewport as the primary visual area instead of spreading controls into separate large panels.
+
+## Competition showcase
 
 T2 was presented at the Intelligent Industrial Robotics Competition at Cairo University as part of EXPO 2027. [IEEE RAS Egypt Chapter's event recap](https://lnkd.in/p/dJbz-uRa) features the competition and participating teams.
 
@@ -30,17 +44,17 @@ T2 was presented at the Intelligent Industrial Robotics Competition at Cairo Uni
 
 | Guide | Purpose |
 |---|---|
-| [Project overview](docs/PROJECT_OVERVIEW.md) | Course scope, mechanism, development and authorship |
-| [Build and electronics](docs/BUILD_AND_ELECTRONICS_GUIDE.md) | Assembly, wiring, failed parts, materials and safety |
-| [Laptop simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) | V23 Python bridge, WebGL CAD preview, demo mode and safety limits |
+| [Project overview](docs/PROJECT_OVERVIEW.md) | Individual authorship, course scope, mechanism, CAD basis and simulation alignment |
+| [Build and electronics](docs/BUILD_AND_ELECTRONICS_GUIDE.md) | Assembly, supplied cut-file inputs, wiring, failed parts, materials and safety |
+| [Laptop simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) | V23 Python bridge, WebGL CAD preview, FK/IK pose approval and safety limits |
 | [Firmware and simulator history](docs/FIRMWARE_AND_SIMULATOR.md) | Final firmware baseline and simulator revisions |
 | [Intermediate test log](docs/INTERMEDIATE_TEST_LOG.md) | Bench tests between Phase 3 and final submission |
-| [Development history](docs/DEVELOPMENT_HISTORY.md) | Mechanical, electrical and software development |
+| [Development history](docs/DEVELOPMENT_HISTORY.md) | Mechanical, electrical, calibration and software development |
 | [Validation and limitations](docs/VALIDATION_AND_LIMITATIONS.md) | What worked, what did not, and what is not claimed |
 | [Phase 2 report summary](docs/PHASE_2_REPORT_SUMMARY.md) | Report revisions and earlier technical configuration |
 | [Phase 3 report summary](docs/PHASE_3_REPORT_SUMMARY.md) | Kinematics, Jacobian and trajectory analysis |
-| [Photo gallery](docs/PHOTO_GALLERY.md) | Curated design references, development and electronics photos |
-| [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) · [References](docs/REFERENCES.md) | People, peer contributions and external resources |
+| [Photo gallery](docs/PHOTO_GALLERY.md) | Design references, development and electronics photos |
+| [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) · [References](docs/REFERENCES.md) | Limited guidance, course-provided inputs and external resources |
 
 ## Phase reports
 

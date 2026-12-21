@@ -13,7 +13,7 @@ This summary follows the later, revised **10 November 2026** report. The 30 Octo
 
 The project was reported as a three-revolute-joint arm mounted on a motorised linear rail. The rail contributes the fourth positioning DOF. The gripper is an auxiliary actuator and is not included in wrist-position FK/IK.
 
-The arm is adapted from meArm UPV at approximately 2× scale. The elbow servo drives a four-bar linkage; its command angle and the effective forearm orientation are not the same.
+The course TA supplied the initial cut files used as fabrication inputs. Rebal developed the CAD assembly and mechanical layout around those files independently. The T2 assembly has some similarities to a publicly available GrabCAD model, but it is not identical and should not be described as an unchanged copy.
 
 ## Report-era geometry
 
@@ -30,6 +30,10 @@ The arm is adapted from meArm UPV at approximately 2× scale. The elbow servo dr
 | Wrist/tool offsets, l5 and d5 | 0 mm in this model |
 
 The reported Cartesian endpoint is the wrist, not the gripper fingertip TCP.
+
+## Rail movement allowance
+
+The **850 mm value is the permitted robot/carriage movement along the rail**, not the overall physical rail length. To describe the full rail assembly length, add the robot base diameter to the 850 mm permitted movement; the base diameter is not specified in this report summary.
 
 ## Phase 2 controller snapshot
 
