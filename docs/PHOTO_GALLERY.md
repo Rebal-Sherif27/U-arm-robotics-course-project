@@ -1,6 +1,6 @@
 # Photo gallery
 
-This gallery separates the final physical prototype from earlier design references and development evidence. Reference images are not presented as photographs of the finished robot.
+This gallery separates the final physical prototype from development evidence. Each image is shown once; the README contains the selected static CAD assembly reference and the single simulator capture.
 
 ## Final physical prototype
 
@@ -12,19 +12,15 @@ These are the three committed photographs of the assembled T2 prototype.
 
 ![Rail-axis perspective](../media/physical-prototype/03_rail_axis_perspective.jpg)
 
-## Initial design references
+## Initial design reference
 
-The first image is an AI-generated concept illustration supplied during the project. It records the initial idea and is not an as-built drawing.
+The AI-generated concept illustration was supplied during the project. It records the initial idea and is not an as-built drawing.
 
 ![AI-generated initial concept reference](../media/design-references/01_ai_concept_board.webp)
 
-The following image is the supplied CAD assembly reference. It is static geometry and was not supplied with motion mates/constraints; it should not be interpreted as a validated articulated simulation.
-
-![Supplied static CAD assembly](../media/design-references/02_supplied_static_cad_assembly.webp)
+The supplied static CAD assembly is embedded once in the [README's CAD reference section](../README.md#supplied-static-cad-assembly-reference), rather than repeated here. It has no motion mates/constraints and is not the V23 articulated simulator.
 
 ## Development and assembly
-
-This photograph records an early physical assembly stage, before the final presentation state shown above.
 
 ![Early physical assembly](../media/development/01_early_physical_assembly.webp)
 
@@ -50,6 +46,4 @@ The limit-switch contact illustration is a generic wiring reference, not a photo
 
 ## Laptop-side simulator
 
-The V23 simulator includes an FK/IK-driven target-pose preview. Before a candidate pose is approved, the browser CAD view displays the target arm pose as a yellow ghost. The operator can approve or cancel before a command is sent.
-
-The duplicate full-page dashboard captures and synthetic rail-motion screenshot/video have been removed from this gallery. The single simulator image planned for this section is a direct capture of the **yellow pre-approval ghost pose**, not a static dashboard overview or an offline rail-motion demo. It is intentionally not substituted with a manually drawn illustration.
+The one representative V23 simulator image is in the [README's simulator section](../README.md#laptop-side-cad-simulator-and-pose-approval). The gallery does not repeat it. The preferred yellow FK/IK ghost-pose capture is not yet available; once captured, it should replace the README image rather than appear as an additional duplicate.

@@ -16,7 +16,15 @@ T2 is a four-DOF positioning manipulator: an assembled three-joint arm mounted o
 
 ## CAD reference, cut files and assembly evidence
 
-The course TA supplied the initial cut files. Rebal independently developed the CAD assembly and the remaining mechanical layout/integration around those inputs. A similar-looking public GrabCAD model exists, but the T2 assembly is not identical to it; do not describe the T2 CAD as a direct GrabCAD download or unchanged reproduction. The [photo gallery](docs/PHOTO_GALLERY.md) separates reference material from the as-built prototype and documents the assembly, wiring and enclosure.
+The course TA supplied the initial cut files. Rebal independently developed the CAD assembly and the remaining mechanical layout/integration around those inputs. A similar-looking public GrabCAD model exists, but the T2 assembly is not identical to it; do not describe the T2 CAD as a direct GrabCAD download or unchanged reproduction.
+
+### Supplied static CAD assembly reference
+
+This is the supplied static CAD assembly used as a geometry reference. It has no motion mates/constraints, so it is not the V23 simulator and should not be presented as a validated articulated simulation.
+
+![Supplied static CAD assembly reference](media/design-references/02_supplied_static_cad_assembly.webp)
+
+The [photo gallery](docs/PHOTO_GALLERY.md) contains the physical prototype, early assembly, electronics and wiring images. The static CAD reference above is shown here once rather than repeated in the gallery.
 
 ![Early physical assembly](media/development/01_early_physical_assembly.webp)
 
@@ -30,11 +38,15 @@ The simulator required multiple geometry and coordinate-alignment adjustments to
 
 ## Laptop-side CAD simulator and pose approval
 
-The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an FK/IK pose workflow, a yellow target-pose ghost preview, and approve/cancel controls. The yellow ghost represents the candidate pose before approval; the physical command is sent only after the operator approves it. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains the V23 package and distinguishes its reference firmware from the separately archived final firmware.
+The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an FK/IK pose workflow, a yellow target-pose ghost preview, and approve/cancel controls.
 
-The simulator visual intended for this page is **one cropped capture of the pre-approval ghost-pose state**. The earlier full-page dashboard and synthetic rail-motion screenshots have been retired because they duplicated the interface and did not show the key FK/IK approval feature. A replacement image is not embedded until that exact pre-approval state has been captured directly from the V23 application.
+![V23 laptop simulator and CAD viewport](https://raw.githubusercontent.com/Rebal-Sherif27/U-arm-robotics-course-project/473a6f3df3c2a3b2e97ff33c13f18effa59dfe92e4290fabf09f92d2df186176/media/simulator/01_v23_dashboard_overview.png)
 
-For a compact dashboard presentation, the FK and IK controls should sit **directly below the 3D simulation viewport**, leaving the viewport as the primary visual area instead of spreading controls into separate large panels.
+*One representative simulator/dashboard capture from offline demo mode. The screenshot is shown once here; its demo rail status is synthetic and is not physical test evidence. The separate near-duplicate full-page rail-motion capture and walkthrough were removed.*
+
+The preferred final simulator image is the **yellow FK/IK target-pose ghost before approval**. That exact state still needs to be captured directly from the real V23 front end; it should replace the representative image above, not be added as a second near-identical screenshot. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run the V23 package and distinguishes its reference firmware from the separately archived final firmware.
+
+For the compact dashboard layout, the FK and IK controls should sit **directly below the 3D simulation viewport**, keeping the viewport as the primary visual area.
 
 ## Competition showcase
 
@@ -53,7 +65,7 @@ T2 was presented at the Intelligent Industrial Robotics Competition at Cairo Uni
 | [Validation and limitations](docs/VALIDATION_AND_LIMITATIONS.md) | What worked, what did not, and what is not claimed |
 | [Phase 2 report summary](docs/PHASE_2_REPORT_SUMMARY.md) | Report revisions and earlier technical configuration |
 | [Phase 3 report summary](docs/PHASE_3_REPORT_SUMMARY.md) | Kinematics, Jacobian and trajectory analysis |
-| [Photo gallery](docs/PHOTO_GALLERY.md) | Design references, development and electronics photos |
+| [Photo gallery](docs/PHOTO_GALLERY.md) | Physical prototype, design references, development and electronics photos |
 | [Acknowledgements](docs/ACKNOWLEDGEMENTS.md) · [References](docs/REFERENCES.md) | Limited guidance, course-provided inputs and external resources |
 
 ## Phase reports
