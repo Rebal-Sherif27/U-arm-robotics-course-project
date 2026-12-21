@@ -2,9 +2,11 @@
 
 This summary consolidates the Phase 2 and Phase 3 report versions, supplied firmware/source snapshots, the intermediate bench-test handover and the author's first-hand corrections. It is not a timestamp-complete laboratory log.
 
-## 1. Initial concept and rail exploration
+## 1. Initial concept, course cut files and rail exploration
 
-The mechanical starting point was an existing CAD assembly/reference sourced from GrabCAD; this was not an original ground-up mechanical design. The work documented here focuses on the physical assembly, fitment, component adjustments and integration of the arm with a motorised linear rail. The following AI-generated illustration was supplied as an initial concept reference; it is not an as-built design.
+The course teaching assistant supplied the initial cut files used as fabrication inputs. Rebal independently developed the CAD assembly and mechanical layout around those inputs, then assembled and integrated the mechanism with a motorised linear rail. The completed T2 CAD/assembly has similarities to a publicly available GrabCAD model, but it is not the same model and was not an unchanged download or direct reproduction.
+
+The following AI-generated illustration was supplied as an initial concept reference; it is not an as-built design.
 
 ![AI-generated initial concept reference](../media/design-references/01_ai_concept_board.webp)
 
@@ -14,7 +16,7 @@ A supplied CAD assembly was also used as a geometry reference. It is a static as
 
 ## 2. CAD, printing and assembly
 
-A CAD model sourced from GrabCAD was used as the mechanical reference. The physical arm and rail were then assembled and integrated; this photo records an early assembly stage. The final prototype views are in the [photo gallery](PHOTO_GALLERY.md).
+The TA-provided cut files were the initial fabrication inputs. The CAD assembly, mechanical layout, fitment decisions, component adjustments and integration of the arm with the motorised rail were developed and carried out independently by Rebal. The final prototype views are in the [photo gallery](PHOTO_GALLERY.md).
 
 ![Early physical assembly](../media/development/01_early_physical_assembly.webp)
 
@@ -28,19 +30,29 @@ The electrical system combined ESP32 development boards, an external servo suppl
 
 Two MG995 servo motors burned during development. An early ZK-5AD motor-driver unit also burned during testing after an early test-sketch attempt; it was not the final driver. The first L298N was unreliable and was later replaced. The replacement L298N passed basic forward/reverse tests.
 
-One ESP32 board was damaged after a suspected power/ground wiring error near the 3.3 V connection. The laptop-connected ESP32 continued operating and did not damage the laptop. The later ground-reference correction was worked through with Ali Ibrahim; see the [build guide](BUILD_AND_ELECTRONICS_GUIDE.md).
+One ESP32 board was damaged after a suspected power/ground wiring error near the 3.3 V connection. The laptop-connected ESP32 continued operating and did not damage the laptop. The wiring and grounding checks were part of the author's own troubleshooting and integration work.
 
 ## 4. Kinematics and stable firmware
 
 The author derived the DH model and developed four-bar-aware FK/IK and trajectory logic. The author identifies `yarab.ino` as working one day before submission. Once it worked, the firmware was deliberately left stable.
 
-## 5. Phase 3 and intermediate testing
+## 5. Simulation-to-hardware geometry and calibration
+
+A significant part of the simulator work was making its geometry and coordinate representation correspond to the physical robot. This required multiple rounds of alignment and calibration across the digital model and assembled mechanism. The 90-degree base-orientation correction was one visible part of this work, not the entirety of it. The work should not be reduced to a single base rotation; multiple geometric, coordinate-frame and pose-alignment details were reconciled between simulation and hardware.
+
+These calibration steps improved the simulator's correspondence to the physical assembly. They do not establish a quantified positioning-accuracy specification or collision-free operation.
+
+## 6. Phase 3 and intermediate testing
 
 The Phase 3 report (1 December 2026) presented Jacobian, singularity, workspace, simplified torque-estimation and trajectory analysis. It distinguished mathematical/software checks from physical validation.
 
 Subsequent bench tests established limited PCA9685 and servo function, L298N direction control, signed encoder acquisition, short rail jogs and short-range closed-loop positioning. A later upload/startup incident caused unexpected rail motion and invalidated the temporary encoder reference; the cause was not conclusively established. Full-stroke scanning was therefore not accepted as passed. See the [intermediate test log](INTERMEDIATE_TEST_LOG.md).
 
-## 6. Laptop-side simulator and dashboard iterations
+## 7. Rail movement versus full rail assembly length
+
+The **850 mm figure is the permitted robot/carriage movement along the rail**. It is not the full physical rail assembly length. The full rail length description must account for the base diameter in addition to the permitted movement; the base diameter is not stated in this repository. The final full-stroke scan did not reliably use the entire permitted movement, so the design allowance should not be presented as a successfully demonstrated full-stroke result.
+
+## 8. Laptop-side simulator and dashboard iterations
 
 V14–V23 were predominantly laptop-side simulator, browser-dashboard and Python-bridge iterations around the physical firmware baseline. The V23 package is preserved in [`simulation/laptop-v23/`](../simulation/laptop-v23/) and described in the [laptop simulator guide](LAPTOP_SIMULATOR_GUIDE.md).
 
@@ -50,8 +62,8 @@ The revisions addressed visual base orientation, rest pose, CAD alignment, pose/
 
 The V23 `dashboard_reference.ino.gz` is included to provide the matching embedded HTML and configuration to the laptop bridge. It is a simulator reference snapshot, not the separately archived final firmware baseline and should not be flashed as a replacement.
 
-## 7. Final sweep and camera feature
+## 9. Final sweep and camera feature
 
-The final sweep did not reliably reach maximum rail extension. On a later attempt, the rail moved from the connector end toward the far end, but this did not establish repeatable full-stroke scanning. The exact cause was not instrumentally determined.
+The final sweep did not reliably use the full 850 mm permitted robot movement. On a later attempt, the rail moved from the connector end toward the far end, but this did not establish repeatable full-stroke scanning. The exact cause was not instrumentally determined.
 
 The camera-based vision feature was not completed because there was insufficient time to make the camera work before submission. There was no operational camera stream, object-detection pipeline or visual-feedback loop in the submitted system.
