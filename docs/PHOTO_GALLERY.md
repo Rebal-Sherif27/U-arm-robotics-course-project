@@ -1,6 +1,6 @@
 # Photo gallery
 
-This gallery separates the final physical prototype from development evidence. Each image is shown once; the README contains the selected static CAD assembly reference.
+This gallery separates the final physical prototype from development evidence. Each image is shown once; the README contains the selected static CAD assembly reference and the single simulator capture.
 
 ## Final physical prototype
 
@@ -46,4 +46,4 @@ The limit-switch contact illustration is a generic wiring reference, not a photo
 
 ## Laptop-side simulator
 
-The V23 simulator section in the README is reserved for one distinct direct capture of the yellow FK/IK target-pose ghost before approval. The gallery does not repeat that image or display the retired full-page dashboard/rail-motion screenshots.
+The one representative V23 simulator image is in the [README's simulator section](../README.md#laptop-side-cad-simulator-and-pose-approval). The gallery does not repeat it. The preferred yellow FK/IK ghost-pose capture is not yet available; once captured, it should replace the README image rather than appear as an additional duplicate.
