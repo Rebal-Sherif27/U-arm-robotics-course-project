@@ -38,9 +38,13 @@ The simulator required multiple geometry and coordinate-alignment adjustments to
 
 ## Laptop-side CAD simulator and pose approval
 
-The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an FK/IK pose workflow, a yellow target-pose ghost preview, and approve/cancel controls. The yellow ghost represents the candidate pose before approval; the physical command is sent only after the operator approves it. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run the V23 package and distinguishes its reference firmware from the separately archived final firmware.
+The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an FK/IK pose workflow, a yellow target-pose ghost preview, and approve/cancel controls.
 
-**Simulator image policy:** keep one distinct simulator image in this section—the actual yellow FK/IK target-pose ghost before approval. Do not repeat full-page dashboard captures or near-identical rail-motion screenshots here or in the photo gallery. That direct ghost-state capture is pending inspection of the dashboard HTML and browser JavaScript; no substitute or fabricated screenshot is used.
+![V23 laptop simulator and CAD viewport](https://raw.githubusercontent.com/Rebal-Sherif27/U-arm-robotics-course-project/473a6f3df3c2a3b2e97ff33c13f18effa59dfe92e4290fabf09f92d2df186176/media/simulator/01_v23_dashboard_overview.png)
+
+*One representative simulator/dashboard capture from offline demo mode. The screenshot is shown once here; its demo rail status is synthetic and is not physical test evidence. The separate near-duplicate full-page rail-motion capture and walkthrough were removed.*
+
+The preferred final simulator image is the **yellow FK/IK target-pose ghost before approval**. That exact state still needs to be captured directly from the real V23 front end; it should replace the representative image above, not be added as a second near-identical screenshot. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run the V23 package and distinguishes its reference firmware from the separately archived final firmware.
 
 For the compact dashboard layout, the FK and IK controls should sit **directly below the 3D simulation viewport**, keeping the viewport as the primary visual area.
 
