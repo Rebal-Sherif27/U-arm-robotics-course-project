@@ -28,19 +28,13 @@ The **850 mm value is the permitted robot/carriage movement along the rail**, no
 
 The simulator required multiple geometry and coordinate-alignment adjustments to correspond to the physical robot. The 90-degree base-orientation correction was only one part of this work; it should not be presented as the sole calibration. The [project overview](docs/PROJECT_OVERVIEW.md), [development history](docs/DEVELOPMENT_HISTORY.md) and [validation notes](docs/VALIDATION_AND_LIMITATIONS.md) describe the alignment work and its evidence boundaries.
 
-## Laptop-side CAD simulator
+## Laptop-side CAD simulator and pose approval
 
-The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an interactive pose preview with approve/cancel controls, and an offline demo mode. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run it and distinguishes its V23 reference firmware from the separately archived final firmware.
+The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an FK/IK pose workflow, a yellow target-pose ghost preview, and approve/cancel controls. The yellow ghost represents the candidate pose before approval; the physical command is sent only after the operator approves it. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains the V23 package and distinguishes its reference firmware from the separately archived final firmware.
 
-## Simulator demonstration
+The simulator visual intended for this page is **one cropped capture of the pre-approval ghost-pose state**. The earlier full-page dashboard and synthetic rail-motion screenshots have been retired because they duplicated the interface and did not show the key FK/IK approval feature. A replacement image is not embedded until that exact pre-approval state has been captured directly from the V23 application.
 
-The complete project archive includes the V23 laptop-side simulator source. The following evidence is captured from its **offline demo mode**; the rail animation is synthetic and is not physical robot test evidence.
-
-![V23 laptop simulator dashboard](media/simulator/01_v23_dashboard_overview.png)
-
-![V23 offline rail-motion demonstration](media/simulator/02_v23_offline_rail_motion.png)
-
-[Watch the V23 simulator walkthrough](media/simulator/t2_v23_simulator_walkthrough.webm) · [Capture instructions](docs/SIMULATOR_DEMO_MEDIA.md)
+For a compact dashboard presentation, the FK and IK controls should sit **directly below the 3D simulation viewport**, leaving the viewport as the primary visual area instead of spreading controls into separate large panels.
 
 ## Competition showcase
 
@@ -52,7 +46,7 @@ T2 was presented at the Intelligent Industrial Robotics Competition at Cairo Uni
 |---|---|
 | [Project overview](docs/PROJECT_OVERVIEW.md) | Individual authorship, course scope, mechanism, CAD basis and simulation alignment |
 | [Build and electronics](docs/BUILD_AND_ELECTRONICS_GUIDE.md) | Assembly, supplied cut-file inputs, wiring, failed parts, materials and safety |
-| [Laptop simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) | V23 Python bridge, WebGL CAD preview, demo mode and safety limits |
+| [Laptop simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) | V23 Python bridge, WebGL CAD preview, FK/IK pose approval and safety limits |
 | [Firmware and simulator history](docs/FIRMWARE_AND_SIMULATOR.md) | Final firmware baseline and simulator revisions |
 | [Intermediate test log](docs/INTERMEDIATE_TEST_LOG.md) | Bench tests between Phase 3 and final submission |
 | [Development history](docs/DEVELOPMENT_HISTORY.md) | Mechanical, electrical, calibration and software development |
