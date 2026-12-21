@@ -2,7 +2,7 @@
 
 ## What is included
 
-The final project archive contains a laptop-side simulator/dashboard package, not just a static browser preview. The V23 package is now archived in [`simulation/laptop-v23/`](../simulation/laptop-v23/):
+The final project archive contains a laptop-side simulator/dashboard package, not just a static browser preview. The V23 package is archived in [`simulation/laptop-v23/`](../simulation/laptop-v23/):
 
 - `t2_sim.py` runs a Python localhost server and, in robot mode, bridges browser requests to the ESP32 web API.
 - `sim.js.gz` adds the WebGL CAD renderer, animated pose preview, and approve/cancel interaction to the dashboard.
@@ -42,6 +42,12 @@ python t2_sim.py
 
 The server binds to `127.0.0.1`, so the interface is intended to be used from the same laptop. The bridge serializes ordinary ESP32 requests and gives stop/keepalive requests a faster path because the ESP32 web server handles one request at a time.
 
+## Rail coordinate and permitted travel
+
+The robot/carriage has a permitted movement allowance of **850 mm along the rail**. This describes robot movement, not the overall physical rail length. The complete rail assembly length must also account for the diameter/footprint of the robot base; no numeric base diameter is stated in this guide. Keep the travel coordinate separate from the overall mechanical envelope.
+
+The simulator-to-hardware alignment work involved multiple geometric and coordinate-frame adjustments. The 90-degree base-orientation correction was one such adjustment, not the only calibration performed. The simulator should therefore be understood as a calibrated engineering representation that was iteratively aligned to the physical assembly, not as proof of perfect physical correspondence.
+
 ## Version boundary — do not mix firmware snapshots
 
 `dashboard_reference.ino.gz` is a V23 simulator reference snapshot included so the bridge can extract the matching HTML dashboard, startup pose, joint limits and clearance rule. **It is not the separately archived final working firmware and should not be flashed as a replacement.** The repository's `firmware/Yarab_firmware_source.zip` is a different source snapshot with different shoulder/elbow command ranges. The V23 bridge validates against its local reference sketch. Robot-connected operation therefore requires confirming that the ESP32 is running a compatible API and configuration before use; do not assume the two snapshots can be mixed.
@@ -50,12 +56,13 @@ The server binds to `127.0.0.1`, so the interface is intended to be used from th
 
 - The CAD preview is a visualization and operator aid, not a validated digital twin or collision checker. It does not detect collisions or prove a pose is mechanically safe.
 - The model animates servo movement from commanded setpoints using an assumed animation rate. Actual servo joint angles are not measured by the archived system.
-- Rail position is displayed from encoder status after homing, but the rail conversion and full physical stroke still require ruler-referenced calibration.
+- The rail conversion is represented in the firmware/simulator configuration; the final sweep did not establish repeatable use of the full 850 mm permitted movement.
 - The gripper-tip TCP is not part of the archived wrist-point kinematic model.
 - The offline demo's rail movement is synthetic and provides no physical validation.
 - A URL `?direct` mode bypasses the approval preview; it is not recommended for normal operation.
 - The Wi-Fi STOP command is not a hardwired emergency stop. Keep the robot supervised and stop/remove motor power if it binds, stalls, overheats or behaves unexpectedly.
 - This package does not provide the unfinished camera/vision feature, autonomous object detection or validated full-stroke scanning.
+
 ## Capturing screenshots and a walkthrough
 
 The repository includes an automated capture script at `tools/capture_simulator_media.py`. It starts the simulator in `--demo` mode, captures the browser interface and an offline rail-motion sequence, and writes the outputs to `media/simulator/`.
