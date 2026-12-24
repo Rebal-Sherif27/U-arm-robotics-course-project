@@ -6,6 +6,20 @@ T2 is a four-DOF positioning manipulator: an assembled three-joint arm mounted o
 
 **Individual authorship:** Rebal Sherif carried out the project's CAD development, mechanical assembly and fitment, fabrication/adjustments, electrical integration, embedded control, kinematic modelling and simulator development independently. The course TA supplied the initial cut files used as fabrication inputs; these were a course-provided starting point, not a co-developed project. The resulting CAD/assembly is Rebal's own development around those inputs. It has similarities to a publicly available GrabCAD design, but it is not the same model and was not copied or used unchanged.
 
+## Intended task and incomplete subsystems
+
+The assignment brief was structured for teams of four, but Rebal executed this project independently. “T2” is the course/project designation; it does not mean four people implemented the build. The TA supplied the initial 2D cut files. Rebal independently developed the CAD assembly/layout and carried out the remaining mechanical, electrical, embedded-control, kinematic and simulator work.
+
+The intended application was a rail-mounted pick-and-place concept: move the arm along the rail, survey its reachable workspace and use a camera to identify objects. This describes the intended application, not a completed autonomous demonstration.
+
+### Gripper development
+
+The auxiliary gripper was prototyped with 3D-printed PLA and TPU parts. The printed gear did not correctly mesh with the SG90 servo output gear. During testing, the interface wore and slipped, allowing the servo to rotate without reliably driving the gripper open/closed; the gripper remained closed. The gripper was therefore not commissioned, and no successful grasp or pick-and-place sequence was demonstrated.
+
+### Camera and workspace scanning
+
+An ESP camera was prepared for the planned vision function, but camera integration was not operational by submission. There was no working image stream, object-detection pipeline or closed-loop visual control. The proposed workspace sweep/object scan was not completed as a working physical function.
+
 ## Physical prototype
 
 | Full rail assembly | Arm and four-bar linkage |
