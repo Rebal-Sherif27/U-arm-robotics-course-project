@@ -1,6 +1,6 @@
 # Acknowledgements
 
-T2 was an individually executed project by **Rebal Sherif**. No teammate or peer co-developed the CAD, mechanical assembly, electronics, firmware, kinematic analysis or laptop simulator.
+T2 was assigned as a four-person team project but was executed independently by **Rebal Sherif**. No teammate or peer co-developed the CAD, mechanical assembly, electronics, firmware, kinematic analysis or laptop simulator.
 
 The course teaching assistant supplied the initial cut files used as fabrication inputs. This was a course-provided starting resource; the CAD assembly, mechanical layout, fitment, integration and remaining project implementation were developed and carried out independently by Rebal.
 
