@@ -4,7 +4,7 @@
 
 T2 is a four-DOF positioning manipulator: an assembled three-joint arm mounted on a motorised linear rail. The elbow servo drives a four-bar linkage; the gripper is a separate auxiliary actuator and is not a fifth positioning DOF.
 
-**Individual authorship:** Rebal Sherif carried out the project's CAD development, mechanical assembly and fitment, fabrication/adjustments, electrical integration, embedded control, kinematic modelling and simulator development independently. The course TA supplied the initial cut files used as fabrication inputs; these were a course-provided starting point, not a co-developed project. The resulting CAD/assembly is Rebal's own development around those inputs. It has similarities to a publicly available GrabCAD design, but it is not the same model and was not copied or used unchanged.
+**Individual authorship:** This course project was assigned to four-person teams, but Rebal Sherif executed the T2 implementation alone as a one-person effort. He carried out the CAD development, mechanical assembly and fitment, fabrication/adjustments, electrical integration, embedded control, kinematic modelling and simulator development independently. The course TA supplied the initial cut files used as fabrication inputs; these were a course-provided starting point, not a co-developed project. The resulting CAD/assembly is Rebal's own development around those inputs. It has similarities to a publicly available GrabCAD design, but it is not the same model and was not copied or used unchanged.
 
 ## Physical prototype
 
@@ -32,21 +32,25 @@ The [photo gallery](docs/PHOTO_GALLERY.md) contains the physical prototype, earl
 
 The **850 mm value is the permitted robot/carriage movement along the rail**, not the total physical length of the rail assembly. To describe the full rail length including the robot base footprint, add the base diameter to the 850 mm permitted movement; the base diameter is not specified in this repository. Keep usable travel, base footprint and overall rail length as separate dimensions.
 
-## Simulation-to-hardware calibration
+## Kinematics, simulation and calibration
 
-The simulator required multiple geometry and coordinate-alignment adjustments to correspond to the physical robot. The 90-degree base-orientation correction was only one part of this work; it should not be presented as the sole calibration. The [project overview](docs/PROJECT_OVERVIEW.md), [development history](docs/DEVELOPMENT_HISTORY.md) and [validation notes](docs/VALIDATION_AND_LIMITATIONS.md) describe the alignment work and its evidence boundaries.
+The software and analysis work covered DH-based modelling, four-bar-aware forward/inverse kinematics, Jacobian and workspace/singularity analysis, trajectory development and rail positioning. The simulator required multiple geometry and coordinate-frame adjustments to correspond to the physical arm; the 90-degree base-orientation correction was one part of that calibration, not the whole effort.
 
-## Laptop-side CAD simulator and pose approval
-
-The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, a WebGL CAD renderer, an FK/IK pose workflow, a yellow target-pose ghost preview, and approve/cancel controls.
+The final project archive includes a **laptop-hosted simulator and ESP32 dashboard bridge**: a Python local server, WebGL CAD renderer, FK/IK pose workflow, target-pose preview, and approve/cancel controls.
 
 ![V23 laptop simulator and CAD viewport](https://raw.githubusercontent.com/Rebal-Sherif27/U-arm-robotics-course-project/473a6f3df3c2a3b2e97ff33c13f18effa59dfe92e4290fabf09f92d2df186176/media/simulator/01_v23_dashboard_overview.png)
 
-*One representative simulator/dashboard capture from offline demo mode. The screenshot is shown once here; its demo rail status is synthetic and is not physical test evidence. The separate near-duplicate full-page rail-motion capture and walkthrough were removed.*
+*One representative simulator/dashboard capture from offline demo mode. The demo rail status is synthetic and is not physical test evidence. This image is shown once; the separate near-duplicate dashboard capture and synthetic rail-motion walkthrough were removed.*
 
-The preferred final simulator image is the **yellow FK/IK target-pose ghost before approval**. That exact state still needs to be captured directly from the real V23 front end; it should replace the representative image above, not be added as a second near-identical screenshot. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) explains how to run the V23 package and distinguishes its reference firmware from the separately archived final firmware.
+The simulator also contains a **workspace-sweep preview** intended to traverse the modelled workspace/limits as a precursor to camera-assisted scanning. This is a simulation-side feature; a repeatable physical scan across the full permitted rail movement was not established. The preferred visual evidence remains a direct capture of the yellow FK/IK target-pose ghost before approval; it should replace the representative image above when captured from the actual V23 front end, not be added as a duplicate.
 
-For the compact dashboard layout, the FK and IK controls should sit **directly below the 3D simulation viewport**, keeping the viewport as the primary visual area.
+## Gripper iteration and intended vision task
+
+The intended application was a camera-assisted workspace scan leading toward object detection and pick-and-place. The gripper was prototyped and printed twice, in TPU and PLA, but the servo/gear tooth geometry was not correctly matched. Repeated testing progressively stripped the printed gear teeth and left the mechanism unable to open and close reliably (it remained jammed closed). A reliable gripper was therefore **not achieved**.
+
+An ESP32 camera module was prepared, but its image stream and object-detection pipeline were not brought online before submission. The archive does not claim working camera vision, autonomous object detection, physical workspace scanning or a completed pick-and-place task. These remain unfinished next-stage objectives, not demonstrated capabilities.
+
+For the compact dashboard layout, the FK and IK controls should sit **directly below the 3D simulation viewport**, keeping the viewport as the primary visual area. The [simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) distinguishes the V23 simulator reference from the separately archived final firmware.
 
 ## Competition showcase
 
@@ -57,7 +61,7 @@ T2 was presented at the Intelligent Industrial Robotics Competition at Cairo Uni
 | Guide | Purpose |
 |---|---|
 | [Project overview](docs/PROJECT_OVERVIEW.md) | Individual authorship, course scope, mechanism, CAD basis and simulation alignment |
-| [Build and electronics](docs/BUILD_AND_ELECTRONICS_GUIDE.md) | Assembly, supplied cut-file inputs, wiring, failed parts, materials and safety |
+| [Build and electronics](docs/BUILD_AND_ELECTRONICS_GUIDE.md) | Assembly, supplied cut-file inputs, gripper iteration, wiring and safety |
 | [Laptop simulator guide](docs/LAPTOP_SIMULATOR_GUIDE.md) | V23 Python bridge, WebGL CAD preview, FK/IK pose approval and safety limits |
 | [Firmware and simulator history](docs/FIRMWARE_AND_SIMULATOR.md) | Final firmware baseline and simulator revisions |
 | [Intermediate test log](docs/INTERMEDIATE_TEST_LOG.md) | Bench tests between Phase 3 and final submission |

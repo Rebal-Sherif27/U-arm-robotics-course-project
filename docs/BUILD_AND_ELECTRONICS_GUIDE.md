@@ -12,6 +12,12 @@ The project compared acrylic sheet parts with 3D-printed parts. **For this arm's
 
 Use print orientation, wall thickness, infill and fastener geometry appropriate to the load. PLA is the project's preferred practical material here, not a universal guarantee of strength or heat resistance.
 
+## Gripper prototype iteration
+
+The gripper was an auxiliary end-effector prototype, not a validated subsystem. Two printed iterations were produced: one in TPU and one in PLA. The gear tooth geometry was not correctly matched to the small servo's output gear/tooth profile. During repeated testing the printed gear teeth progressively wore/stripped, so the mechanism could no longer open and close reliably and remained jammed closed. A replacement gear/end-effector was not completed before submission.
+
+This failure is useful design evidence: the servo interface and gear module/tooth geometry must be designed as a matched pair, then checked for backlash, engagement depth, material strength and mechanical end stops before repeated actuation. Do not present the gripper as a working feature or claim a completed pick-and-place demonstration.
+
 ## Rail and mechanical assembly
 
 The **850 mm dimension is the permitted robot/carriage movement along the rail**, not the overall physical rail length. The total rail assembly length also includes the diameter/footprint of the robot base; that diameter is not recorded here.
