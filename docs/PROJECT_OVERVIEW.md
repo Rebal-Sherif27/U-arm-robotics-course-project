@@ -2,13 +2,21 @@
 
 ## University project and objective
 
-**T2** was developed for **Robotics Engineering (MDPS 423)** at Cairo University, Faculty of Engineering, during **Fall 2026**. The Phase 2 brief was open-ended: choose and justify an application, define robot configuration and workspace, develop a kinematic model, design an end effector, assemble and wire the mechanism, implement manual control, and demonstrate the intended task. Camera systems, computer vision and image processing were not required in Phase 2.
+**T2** was developed for **Robotics Engineering (MDPS 423)** at Cairo University, Faculty of Engineering, during **Fall 2026**. The course assignment was structured for four-person teams; Rebal completed this project independently. The Phase 2 brief was open-ended: choose and justify an application, define robot configuration and workspace, develop a kinematic model, design an end effector, assemble and wire the mechanism, implement manual control, and demonstrate the intended task. Camera systems, computer vision and image processing were not required in Phase 2.
 
 The selected concept was a rail-mounted pick-and-place arm. The course TA supplied the initial cut files used as fabrication inputs. Rebal independently developed the CAD assembly and the remaining mechanical design/layout, then assembled, fitted and integrated the physical arm and motorised carriage. The resulting design has similarities to a publicly available GrabCAD model, but it is not identical and should not be described as a direct copy or as an unchanged downloaded assembly.
 
 ## Individual authorship and scope
 
 This was an individually executed project; no teammates co-developed the CAD, assembly, electronics, embedded control, kinematic analysis or laptop simulator. The TA-provided cut files were course-provided starting inputs, not a co-authored project contribution. Limited advice received during a troubleshooting session is acknowledged separately and is not presented as project implementation work.
+
+## Intended application and incomplete subsystems
+
+The intended application was a rail-mounted pick-and-place concept: position the arm along the rail, survey its reachable workspace and use a camera to identify objects. This was the intended application, not a completed autonomous demonstration.
+
+The auxiliary gripper was prototyped with 3D-printed PLA and TPU parts. Its printed gear did not correctly mesh with the SG90 servo output gear. During tests the interface wore and slipped, so the servo rotated without reliably driving the gripper; it remained closed and was not commissioned. No successful grasp or pick-and-place sequence was demonstrated.
+
+An ESP camera was prepared for the planned vision feature, but camera integration was not operational by submission. No working image stream, object-detection pipeline, closed-loop visual control or completed physical workspace scan was established.
 
 ## Degrees of freedom
 
