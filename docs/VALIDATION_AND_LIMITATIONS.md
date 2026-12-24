@@ -31,9 +31,18 @@ The final sweep did not reliably use the full permitted rail movement. On a seco
 
 A valid IK solution is a mathematical result. It is not proof that the carriage reached the requested physical endpoint.
 
-## Camera and vision
+## Intended application, gripper and camera/vision limitations
 
-The camera-based feature was unfinished at submission. There is no confirmed working camera connection, image stream, OpenCV pipeline, object-detection result or closed-loop visual control. Do not rely on it as a working feature.
+The intended application was a rail-mounted pick-and-place concept in which the arm would survey its reachable workspace and use a camera to identify objects. This was the design intent, not a completed physical demonstration.
+
+### Gripper
+
+The gripper was an auxiliary mechanism, not a fifth positioning DOF. Printed gripper prototypes were made in both PLA and TPU. The printed gear did not correctly mesh with the SG90 servo output gear. During testing the gear interface wore/slipped, so the servo could rotate without reliably transmitting motion to the gripper; the gripper remained closed. The gripper was not commissioned and no successful grasp or pick-and-place sequence was established.
+
+### Camera and workspace scan
+
+An ESP camera was prepared for the intended vision feature, but camera integration was not operational at submission. No working image stream, object-detection pipeline or closed-loop visual control was established. The planned workspace sweep/object scan was not completed as a working physical function.
+
 
 ## Other boundaries
 
