@@ -34,7 +34,7 @@ Build notes recorded M4/M5 fastener mismatches, missing nuts, a 3 mm spacer adju
 | ESP32-WROOM / ESP32 development boards | Two standard ESP32 boards and one ESP32-U board were part of the development hardware. One board was damaged after a suspected power/ground wiring mistake near the 3.3 V connection. A separate board powered from laptop USB continued operating; the laptop was not damaged. |
 | PCA9685 PWM servo controller | Used by the final `yarab.ino` firmware. Final-source channels are Base CH0, Elbow CH2 and Shoulder CH8. |
 | MG995 servos | Three primary arm actuators. **Two MG995 servo motors burned out during development**; the exact root cause was not conclusively established. |
-| SG90 servo | Auxiliary gripper servo; it was found damaged and was excluded from final commissioning. |
+| SG90 servo | Auxiliary gripper actuator. The printed gripper gear was prototyped in PLA and TPU but did not correctly mesh with the SG90 output gear. The interface wore/slipped during testing, so servo rotation was not transmitted reliably and the gripper remained closed; it was not commissioned. |
 | ZK-5AD H-bridge DC motor driver | An early rail-driver trial unit. It burned during testing after an early test-sketch attempt. It was not the final driver. |
 | L298N H-bridge DC motor driver | The first unit was unreliable and close to unusable for the intended rail operation. It was replaced; the replacement later passed basic forward/reverse tests. Final source uses GPIO27/14 and the B channel. |
 | DC-DC adjustable 15 A buck converter, DC106 | Listed in the parts notes; historical purchase note: 350 EGP, not a current price or independent rating verification. |
